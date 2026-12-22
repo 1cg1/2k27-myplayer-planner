@@ -10,8 +10,8 @@ import engine from '../../2k27-myplayer-engine/node.js';
 import optimizer from '../node.js';
 import { createStore } from '../../2k27-myplayer-planner-gui/src/state/store.js';
 
-// Keep the contract suite fast; the production default is 30 seconds.
-const solve = (request, options = {}) => optimizer.solveReverse(request, { timeBudgetMs: 1500, ...options });
+// Use the production time budget so results are not timing-truncated.
+const solve = (request, options = {}) => optimizer.solveReverse(request, options);
 
 const requests = [
   {

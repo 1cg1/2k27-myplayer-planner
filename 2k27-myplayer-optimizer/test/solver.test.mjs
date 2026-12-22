@@ -15,9 +15,9 @@ import {
   DEFAULT_TIME_BUDGET_MS,
 } from '../src/constants.js';
 
-// Tests keep a short wall-clock budget so the suite stays fast; the production
-// default (30 seconds) is asserted below.
-const solve = (request, options = {}) => optimizer.solveReverse(request, { timeBudgetMs: 1500, ...options });
+// Use the production time budget so results are not timing-truncated; tests
+// that want a specific budget pass it explicitly.
+const solve = (request, options = {}) => optimizer.solveReverse(request, options);
 
 const example = {
   position: 'PG',
@@ -174,7 +174,7 @@ test('infeasible requests return diagnostics and no builds', () => {
   assert.ok(aboveCeiling.diagnostics.suggestions.length > 0);
 });
 
-test('a search-budget failure is reported as bounded and not exhaustive', () => {
+test('a beam-truncated search is reported as bounded but not as a timeout', () => {
   const result = solve({
     position: 'PG',
     height: 75,
@@ -186,19 +186,25 @@ test('a search-budget failure is reported as bounded and not exhaustive', () => 
   }, { maxArchetypes: 1 });
 
   assert.equal(result.quality, 'bounded');
-  if (result.builds.length === 0) {
-    assert.equal(result.diagnostics.reason, 'search-budget');
-  }
+  assert.ok(result.diagnostics.boundedBy.includes('beam')
+    || result.diagnostics.boundedBy.includes('archetypes'));
+  assert.notEqual(result.diagnostics.reason, 'time-budget');
 });
 
-test('a search-budget failure gives a user-facing suggestion', () => {
+test('a node-budget stop reports node-budget and a budget suggestion', () => {
   const result = solve(example, { maxNodes: 1, beamWidth: 0 });
   assert.equal(result.builds.length, 0);
-  assert.equal(result.diagnostics.reason, 'search-budget');
+  assert.equal(result.diagnostics.reason, 'node-budget');
   const message = result.diagnostics.suggestions[0].message;
-  assert.match(message, /ran out of time/);
-  assert.match(message, /Narrow the height, weight or wingspan range/);
+  assert.match(message, /hit its budget/);
   assert.doesNotMatch(message, /maxNodes|timeBudgetMs/);
+});
+
+test('a time-budget stop reports time-budget', () => {
+  const result = solve(example, { timeBudgetMs: 1 });
+  assert.equal(result.builds.length, 0);
+  assert.equal(result.diagnostics.reason, 'time-budget');
+  assert.equal(result.diagnostics.boundedBy.includes('time-budget'), true);
 });
 
 test('identical requests and reordered goals produce identical builds', () => {
@@ -235,4 +241,53 @@ test('an explicit maxNodes budget bounds the work', () => {
   assert.ok(result.diagnostics.counters.nodes <= 20 + 5);
   assert.equal(result.quality, 'bounded');
   assert.ok(['optimal', 'feasible', 'infeasible'].includes(result.status));
+});
+
+test('a tight goal set that needs 9 breakers is found by widening the beam', () => {
+  const goals = [
+    { attribute: 'Driving Dunk', mode: 'atLeast', value: 93 },
+    { attribute: 'Three-Point Shot', mode: 'atLeast', value: 90 },
+    { attribute: 'Pass Accuracy', mode: 'atLeast', value: 86 },
+    { attribute: 'Ball Handle', mode: 'atLeast', value: 91 },
+    { attribute: 'Speed With Ball', mode: 'atLeast', value: 86 },
+    { attribute: 'Steal', mode: 'atLeast', value: 90 },
+    { attribute: 'Perimeter Defense', mode: 'atLeast', value: 90 },
+    { attribute: 'Speed', mode: 'atLeast', value: 87 },
+    { attribute: 'Agility', mode: 'atLeast', value: 81 },
+    { attribute: 'Vertical', mode: 'atLeast', value: 75 },
+  ];
+  const result = solve({
+    position: 'PG', height: 78, breakers: 9, goals, limit: 1,
+  }, { timeBudgetMs: 10000 });
+
+  assert.ok(result.builds.length > 0, 'expected the widened beam to find the 9-breaker build');
+  assert.ok(result.diagnostics.attempts.length > 1, 'expected the beam to widen');
+  assert.equal(result.best.build.body.heightInches, 78);
+  assert.equal(result.best.ovr.overall, 99);
+  assert.ok(result.best.goals.every((goal) => goal.met));
+});
+
+test('an impossible breaker count reports the minimum breakers needed', () => {
+  const goals = [
+    { attribute: 'Driving Dunk', mode: 'atLeast', value: 93 },
+    { attribute: 'Three-Point Shot', mode: 'atLeast', value: 90 },
+    { attribute: 'Pass Accuracy', mode: 'atLeast', value: 86 },
+    { attribute: 'Ball Handle', mode: 'atLeast', value: 91 },
+    { attribute: 'Speed With Ball', mode: 'atLeast', value: 86 },
+    { attribute: 'Steal', mode: 'atLeast', value: 90 },
+    { attribute: 'Perimeter Defense', mode: 'atLeast', value: 90 },
+    { attribute: 'Speed', mode: 'atLeast', value: 87 },
+    { attribute: 'Agility', mode: 'atLeast', value: 81 },
+    { attribute: 'Vertical', mode: 'atLeast', value: 75 },
+  ];
+  const result = solve({
+    position: 'PG', height: 78, breakers: 8, goals, limit: 1,
+  }, { timeBudgetMs: 10000 });
+
+  assert.equal(result.status, 'infeasible');
+  assert.equal(result.builds.length, 0);
+  assert.equal(result.diagnostics.reason, 'needs-more-breakers');
+  assert.equal(result.diagnostics.minBreakersNeeded, 9);
+  assert.match(result.diagnostics.suggestions[0].message, /need at least 9 cap breakers/);
+  assert.doesNotMatch(result.diagnostics.suggestions[0].message, /ran out of time/);
 });

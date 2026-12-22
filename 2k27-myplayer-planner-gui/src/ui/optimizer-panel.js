@@ -852,7 +852,9 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
 
     const messages = [];
     const reason = result.diagnostics?.reason;
-    if (reason && builds.length === 0) messages.push(`Reason: ${reason}.`);
+    if (reason && builds.length === 0 && (result.diagnostics?.suggestions?.length ?? 0) === 0) {
+      messages.push(`Reason: ${reason}.`);
+    }
     for (const entry of result.diagnostics?.suggestions ?? []) messages.push(entry.message);
     setHidden(diagnostics, messages.length === 0);
     setText(diagnostics, messages.join(' '));
@@ -920,12 +922,14 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
     const builds = result.builds ?? [];
     const best = result.best ?? builds[0];
     const complete = builds.length > 0 && Boolean(best);
+    const failure = result.diagnostics?.suggestions?.[0]?.message
+      ?? `No valid build could be found${result.diagnostics?.reason ? ` (${result.diagnostics.reason})` : ''}.`;
     setStatus(
       complete
         ? `Found ${builds.length} build${builds.length === 1 ? '' : 's'} \u00b7 best `
           + `${best.ovr.overall} OVR, base total ${best.cost.baseTotal}, `
           + `${best.cost.breakersUsed} breaker${best.cost.breakersUsed === 1 ? '' : 's'} used.`
-        : `No valid build could be found${result.diagnostics?.reason ? ` (${result.diagnostics.reason})` : ''}.`,
+        : failure,
       complete ? 'success' : 'error',
     );
     renderResult();

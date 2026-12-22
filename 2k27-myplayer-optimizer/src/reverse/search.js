@@ -21,6 +21,19 @@ const now = () => (
 );
 
 /**
+ * Record what stopped the search and why. `stats.bounded` stays the summary
+ * flag; `stats.boundedBy` / `stats.attemptBoundedBy` let the solver report an
+ * honest reason instead of calling every bound a timeout.
+ */
+export function markBounded(stats, reason) {
+  stats.bounded = true;
+  if (!stats.boundedBy) stats.boundedBy = new Set();
+  stats.boundedBy.add(reason);
+  if (!stats.attemptBoundedBy) stats.attemptBoundedBy = new Set();
+  stats.attemptBoundedBy.add(reason);
+}
+
+/**
  * Propagate tether difference constraints through the base-rating domains.
  * A rule `{ target, source, maxDelta }` means target - source <= maxDelta.
  */
@@ -515,11 +528,11 @@ export function runSearch({
 
   function search(depth, currentBaseTotal, currentBreakers, currentNum, currentDen) {
     if (stats.nodes >= stats.nodeBudget || stats.nodes >= stats.maxNodes) {
-      stats.bounded = true;
+      markBounded(stats, 'node-budget');
       return;
     }
     if ((stats.nodes & 1023) === 0 && now() - startTime > timeBudgetMs) {
-      stats.bounded = true;
+      markBounded(stats, 'time-budget');
       return;
     }
     stats.nodes += 1;
@@ -706,11 +719,11 @@ export function runSearch({
 
     for (let depth = 0; depth < requiredCount; depth++) {
       if (stats.nodes >= stats.nodeBudget || stats.nodes >= stats.maxNodes) {
-        stats.bounded = true;
+        markBounded(stats, 'node-budget');
         break;
       }
       if (now() - startTime > timeBudgetMs) {
-        stats.bounded = true;
+        markBounded(stats, 'time-budget');
         break;
       }
 
@@ -869,7 +882,7 @@ export function runSearch({
       ));
 
       if (nextBeam.length > width) {
-        stats.bounded = true;
+        markBounded(stats, 'beam');
         beam = nextBeam.slice(0, width);
       } else {
         beam = nextBeam;

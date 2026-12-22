@@ -106,7 +106,7 @@ Any axis set to `null` searches its whole legal window. With a `null` height,
 
 | Option | Default | Meaning |
 |---|---:|---|
-| `beamWidth` | `50` | Width of the beam over the constrained attributes. `0` runs the exact branch-and-bound. |
+| `beamWidth` | `50` | Width of the beam over the constrained attributes. `0` runs the exact branch-and-bound. When omitted, the beam starts at `50` and widens through `150` and `500` if a truncated beam finds nothing. |
 | `maxArchetypes` | `15` | Top archetypes by maximum possible score to search. `15` searches all. |
 | `maxBodies` | `8` | Candidate bodies evaluated. |
 | `maxNodes` | `5000000` | Total search-node budget. |
@@ -132,9 +132,14 @@ Any axis set to `null` searches its whole legal window. With a `null` height,
     validation,  // { isLegal, hits99, issues }
   }],
   best,          // builds[0] or null
-  diagnostics,   // quality, reason, suggestions, counters, elapsedMs
+  diagnostics,   // quality, reason, suggestions, minBreakersNeeded, boundedBy, attempts, counters, elapsedMs
 }
 ```
+
+`diagnostics.boundedBy` lists what capped the search (`beam`, `time-budget`,
+`node-budget`, `archetypes`, `combinations`, `bodies`) and `diagnostics.attempts`
+logs each beam width that was tried. `diagnostics.minBreakersNeeded` is set when
+the requested cap-breaker count is too low and a higher count is reachable.
 
 ### How it works
 
@@ -158,8 +163,12 @@ Any axis set to `null` searches its whole legal window. With a `null` height,
    `baseTotal`, then `breakersUsed`, then deterministic tie-breakers.
 
 The default beam mode is fast in the browser and reports `quality: 'bounded'`.
-Set `beamWidth: 0` for the exhaustive branch-and-bound; it reports
-`quality: 'exhaustive'` when it finishes without hitting a budget.
+When a beam is truncated and finds nothing, the solver automatically retries at
+wider beams (`150`, `500`) before giving up, so tight goal sets are not missed
+by the narrow default beam. Explicitly passing `beamWidth` disables that
+widening and runs exactly the width you request. Set `beamWidth: 0` for the
+exhaustive branch-and-bound; it reports `quality: 'exhaustive'` when it
+finishes without hitting a budget.
 
 ## Goal modes
 
@@ -193,11 +202,19 @@ When no valid build is found, `builds` is empty, `best` is `null`, and
 * `badge-unavailable` — a requested badge's height window excludes every body.
 * `threshold-unavailable` — a threshold requirement chain is unsatisfiable.
 * `no-legal-body` — the requested body range has no legal body.
-* `search-budget` — the node/time budget ran out before a valid build was found.
+* `needs-more-breakers` — no build exists with the requested breakers, but a
+  higher count works. `diagnostics.minBreakersNeeded` reports the smallest
+  count the probe found.
+* `time-budget` — the wall-clock budget ran out before a valid build was found.
+* `node-budget` — the node budget ran out before a valid build was found.
+* `search-coverage` — the beam/archetype/body caps left no valid build and
+  more breakers did not help; narrow the body range or relax targets.
 * `no-valid-build` — the search completed without finding a valid build.
 
-`quality: 'bounded'` means a budget, beam or archetype cap stopped the search;
-`quality: 'exhaustive'` means the search finished without hitting one.
+`quality: 'bounded'` means a budget, beam or archetype/body cap stopped the
+search; `quality: 'exhaustive'` means the search finished without hitting one.
+Beam truncation no longer reports `time-budget`, so an infeasible request is
+never mislabelled as a timeout.
 
 ## Performance
 
@@ -239,8 +256,9 @@ node --test test tests
 
 ## Deliberate limitations
 
-* The default beam mode reports `quality: 'bounded'`. Set `beamWidth: 0` for
-  the exhaustive branch-and-bound.
+* The default beam mode reports `quality: 'bounded'`. It widens automatically
+  from `50` through `150` and `500` when a narrow beam finds nothing; set
+  `beamWidth: 0` explicitly for the exhaustive branch-and-bound.
 * Takeovers and animations have no engine data yet. They can be supplied through
   the declarative `thresholds` hook or a `thresholdEvaluator` callback.
 * Badge-tier goals are supported on the effective vector, but token/slot

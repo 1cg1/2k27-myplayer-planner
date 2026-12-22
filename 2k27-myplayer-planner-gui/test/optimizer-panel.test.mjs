@@ -32,16 +32,9 @@ function setup(override = null) {
   globalThis.document = dom.document;
 
   const store = createStore(engine);
-  const baseOptimizer = createOptimizerFor(engine);
-  // Keep tests fast; the production default time budget (30s) lives in the
-  // optimizer package. Individual tests can override options if they need to.
-  const optimizer = override ?? {
-    ...baseOptimizer,
-    solveReverse: (request, options = {}) => baseOptimizer.solveReverse(request, {
-      timeBudgetMs: 1500,
-      ...options,
-    }),
-  };
+  // Uses the optimizer package's production defaults so results are not
+  // timing-truncated by a test-only budget.
+  const optimizer = override ?? createOptimizerFor(engine);
   const panel = createOptimizerPanel({ engine, store, optimizer });
   dom.ids.get('optimizer-panel').append(panel.el);
   panel.render(store.snapshot());
@@ -439,8 +432,40 @@ test('an impossible target shows diagnostics and hides the apply action', () => 
   assert.equal(apply.disabled, true);
 
   const diagnostics = mount(dom).find((node) => node.classList.contains('opt-diagnostics'));
-  assert.match(diagnostics.textContent, /target-above-ceiling/);
+  assert.match(diagnostics.textContent, /above every legal body ceiling/);
   assert.equal(diagnostics.hidden, false);
+});
+
+test('too few cap breakers shows the minimum-breakers message', () => {
+  const { dom, panel } = setup();
+  panel.setRequest({
+    position: 'PG',
+    height: 78,
+    breakers: 8,
+    goals: [
+      { attribute: 'Driving Dunk', mode: 'atLeast', value: 93 },
+      { attribute: 'Three-Point Shot', mode: 'atLeast', value: 90 },
+      { attribute: 'Pass Accuracy', mode: 'atLeast', value: 86 },
+      { attribute: 'Ball Handle', mode: 'atLeast', value: 91 },
+      { attribute: 'Speed With Ball', mode: 'atLeast', value: 86 },
+      { attribute: 'Steal', mode: 'atLeast', value: 90 },
+      { attribute: 'Perimeter Defense', mode: 'atLeast', value: 90 },
+      { attribute: 'Speed', mode: 'atLeast', value: 87 },
+      { attribute: 'Agility', mode: 'atLeast', value: 81 },
+      { attribute: 'Vertical', mode: 'atLeast', value: 75 },
+    ],
+  });
+
+  const result = panel.solveNow();
+  assert.equal(result.status, 'infeasible');
+  assert.equal(result.diagnostics.reason, 'needs-more-breakers');
+  assert.equal(result.diagnostics.minBreakersNeeded, 9);
+
+  const status = mount(dom).find((node) => node.classList.contains('opt-status'));
+  assert.match(status.textContent, /need at least 9 cap breakers/);
+  assert.doesNotMatch(status.textContent, /ran out of time/);
+  const diagnostics = mount(dom).find((node) => node.classList.contains('opt-diagnostics'));
+  assert.match(diagnostics.textContent, /need at least 9 cap breakers/);
 });
 
 test('a solve returns the cheapest build and applies it', () => {

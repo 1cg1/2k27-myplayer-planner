@@ -14,8 +14,8 @@ import optimizer from '../node.js';
 import { createStore } from '../../2k27-myplayer-planner-gui/src/state/store.js';
 import { DEFAULT_MAX_NODES } from '../src/constants.js';
 
-// Keep the suite fast; the production default time budget is 30 seconds.
-const solve = (request, options = {}) => optimizer.solveReverse(request, { timeBudgetMs: 1500, ...options });
+// Use the production time budget so results are not timing-truncated.
+const solve = (request, options = {}) => optimizer.solveReverse(request, options);
 
 const baseRequest = {
   position: 'PG',

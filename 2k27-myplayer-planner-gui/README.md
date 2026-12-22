@@ -25,7 +25,10 @@ Everything the GUI imports comes from `src/`, `styles/` and the engine folder.
   builds ranked by base total then cap breakers used. The solve runs on the main thread with a
   30-second default search budget; clicking **Optimize** marks the button busy with a spinner
   and **Optimizing…** label (and disables the solve/apply controls) before the solve runs, then
-  clears the busy state when it finishes or errors. All three axes start on **Any**, which
+  clears the busy state when it finishes or errors. The solver widens its beam automatically
+  when a narrow beam finds nothing, and when a goal set is impossible with the entered cap
+  breakers the status/diagnostic line says how many breakers it needs (or that the search
+  budget ran out) instead of blaming a timeout. All three axes start on **Any**, which
   sends `null` so the solver searches every legal height, weight and span. **Exact** shows one
   slider; **Range** reveals a second for a minimum and maximum, and the two tracks keep a
   fixed scale so dragging one thumb never rescales or moves the other. Height is set first:
