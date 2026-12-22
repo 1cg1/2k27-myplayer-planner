@@ -1,0 +1,160 @@
+/* ==========================================================================
+   Badge panel: filters, cards, requirement rows, tiers
+   ========================================================================== */
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.filter {
+  padding: 4px 9px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.filter[aria-pressed="true"] {
+  border-color: var(--accent, var(--gold));
+  color: var(--accent, var(--gold));
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+
+.badge-list {
+  display: grid;
+  gap: 6px;
+  max-height: 56vh;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.badges-panel .badge-list { max-height: none; }
+
+.badge {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: #0a0e14;
+  transition: border-color 0.14s ease;
+}
+
+.badge.is-unlocked { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+
+.badge.is-locked { opacity: 0.62; }
+
+.badge-shield {
+  width: 8px;
+  height: 26px;
+  border-radius: 4px;
+  background: var(--accent);
+  opacity: 0.85;
+}
+
+.badge.is-locked .badge-shield { opacity: 0.3; }
+
+.badge-main { min-width: 0; }
+
+.badge-name {
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* one wrapped row per requirement, never clipped */
+.badge-meta {
+  display: grid;
+  gap: 1px;
+  margin-top: 2px;
+  font-size: 0.68rem;
+  line-height: 1.35;
+  color: var(--muted-2);
+  white-space: normal;
+  overflow: visible;
+}
+
+.badge-cost { color: var(--muted-2); }
+
+.badge-next {
+  margin-top: 1px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.badge-window { color: var(--danger); font-weight: 700; }
+.badge-window-you { color: var(--muted-2); font-weight: 500; }
+
+.req {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.req-op {
+  font-size: 0.58rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.req-attr { color: var(--text); }
+.req[data-met="false"] .req-attr { color: var(--muted); }
+.req-min { font-weight: 800; color: var(--text); }
+.req-have { margin-left: auto; white-space: nowrap; }
+.req[data-met="true"] .req-have { color: var(--ok); }
+.req[data-met="false"] .req-have { color: var(--danger); }
+
+/* the body cannot equip this badge at all */
+.badge.is-height-locked { opacity: 0.5; }
+.badge.is-height-locked .badge-shield { opacity: 0.22; }
+.tier-height { color: var(--danger); }
+
+.badge-tier {
+  display: grid;
+  gap: 2px;
+  justify-items: end;
+}
+
+.pips { display: flex; gap: 2px; }
+
+.pip {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.pip.on { background: currentColor; box-shadow: 0 0 6px currentColor; }
+
+.tier-name {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.tier-bronze { color: #c98b53; }
+.tier-silver { color: #b9c6d6; }
+.tier-gold { color: #ffc74d; }
+.tier-hall_of_fame { color: #8ef0c6; }
+.tier-locked { color: var(--muted-2); }

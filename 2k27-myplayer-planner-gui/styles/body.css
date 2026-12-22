@@ -1,0 +1,146 @@
+/* ==========================================================================
+   Body panel: positions, dimension controls, cap breaker budget
+   ========================================================================== */
+
+.positions {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.position {
+  padding: 9px 0;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--muted);
+  transition: all 0.14s ease;
+}
+
+.position:hover { border-color: #35455c; color: var(--text); }
+
+.position[aria-pressed="true"] {
+  background: linear-gradient(180deg, #2a3646, #1b2431);
+  border-color: var(--gold);
+  color: var(--gold);
+  box-shadow: 0 0 0 1px rgba(255, 199, 77, 0.25) inset;
+}
+
+.control { margin-bottom: 14px; }
+
+.control-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.control-head label {
+  font-size: 0.76rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.control-value {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.control-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.control-bar input[type="range"] {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.range-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.66rem;
+  color: var(--muted-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* − / + steppers */
+.step {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--muted);
+  background: var(--panel-2);
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.step:hover:not(:disabled) {
+  color: var(--accent, #35a7ff);
+  border-color: var(--accent, #35a7ff);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.step:active:not(:disabled) { transform: translateY(1px); }
+
+.step:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* ------------------------------------------------------ cap breaker budget */
+
+.breaker-budget {
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+
+.breaker-budget .control-head { margin-bottom: 8px; }
+
+.budget-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.budget-row input[type="number"] {
+  width: 62px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #0a0e14;
+  color: var(--text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.budget-used {
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hint {
+  margin: 10px 0 0;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--muted-2);
+}

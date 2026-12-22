@@ -1,0 +1,338 @@
+/* ==========================================================================
+   Attribute board: rows, range bars, ceiling marker, chips, breaker rungs
+   ========================================================================== */
+
+.attr-group { margin-bottom: 8px; }
+
+.attr-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0 5px;
+  border-bottom: 1px solid var(--line-soft);
+  margin-bottom: 5px;
+}
+
+.attr-group-head .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+
+.attr-group-head h3 {
+  margin: 0;
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.attr-group-head .count {
+  margin-left: auto;
+  font-size: 0.68rem;
+  color: var(--muted-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.attr {
+  padding: 2px 7px;
+  margin: 0 -7px;
+  border-radius: 10px;
+  transition: background 0.12s ease;
+}
+
+.attr:hover { background: rgba(255, 255, 255, 0.025); }
+
+.attr-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 0;
+}
+
+.attr-name {
+  font-size: var(--attr-name-size);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.attr-values {
+  margin-left: auto;
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------- lock */
+
+.lock-btn {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  font-size: 11px;
+  line-height: 1;
+  opacity: 0.4;
+  transition: opacity 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.lock-btn:hover { opacity: 1; border-color: var(--line); }
+
+.lock-btn[aria-pressed="true"] {
+  opacity: 1;
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+
+/* ------------------------------------------------------------ value text */
+
+.rating-input {
+  width: 34px;
+  padding: 1px 2px;
+  text-align: right;
+  font: inherit;
+  font-size: var(--attr-value-size);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.rating-input::-webkit-inner-spin-button,
+.rating-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+}
+
+.rating-input:hover { border-color: var(--line); background: #0a0e14; }
+.rating-input:focus { border-color: var(--gold); background: #0a0e14; }
+
+.cap-label {
+  font-size: var(--attr-cap-size);
+  white-space: nowrap;
+  color: var(--muted-2);
+}
+
+.cap-label b { color: var(--text); font-weight: 800; }
+
+.cap-word {
+  margin-right: 3px;
+  font-size: 0.56rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.cap-delta {
+  margin-left: 3px;
+  padding: 0 3px;
+  border-radius: 4px;
+  font-size: 0.62rem;
+  font-weight: 800;
+}
+
+.cap-delta.up { color: var(--ok); background: rgba(61, 220, 132, 0.13); }
+.cap-delta.down { color: var(--danger); background: rgba(255, 92, 108, 0.13); }
+
+/* breaker breakdown: "27 +13 40/51" */
+.attr-base {
+  font-size: 0.76rem;
+  color: var(--muted-2);
+  white-space: nowrap;
+}
+
+.attr-gain {
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-size: var(--attr-gain-size);
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: var(--gold);
+  background: var(--gold-soft);
+}
+
+/* why the next +1 is refused */
+.attr-block-chip {
+  padding: 0 4px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.45;
+  white-space: nowrap;
+  color: var(--muted);
+  background: #0a0e14;
+}
+
+/* ------------------------------------------------------------- bar */
+
+.attr-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.attr-bar input[type="range"] {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* The bar always spans 25-99; the cap marker sits at this body's ceiling and
+   everything beyond it is dead space. */
+.range-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.range-wrap::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: var(--cap-pct, 100%);
+  right: 0;
+  height: 5px;
+  transform: translateY(-50%);
+  border-radius: 0 99px 99px 0;
+  border-left: 2px solid var(--gold);
+  background: rgba(0, 0, 0, 0.35);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+/* range input styling */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 15px;
+  background: transparent;
+  cursor: pointer;
+  margin: 0;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 99px;
+  background:
+    linear-gradient(90deg, var(--accent, #35a7ff) var(--fill, 0%), rgba(255, 255, 255, 0.08) var(--fill, 0%));
+}
+
+input[type="range"]::-moz-range-track {
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+input[type="range"]::-moz-range-progress {
+  height: 5px;
+  border-radius: 99px;
+  background: var(--accent, #35a7ff);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 13px;
+  height: 13px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: #0b1016;
+  border: 2px solid var(--accent, #35a7ff);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent, #35a7ff) 60%, transparent);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #0b1016;
+  border: 2px solid var(--accent, #35a7ff);
+}
+
+input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* --------------------------------------------------------------- states */
+
+.attr.is-capped .rating-input { color: var(--gold); }
+
+/* the next point would be refused: the bar dims, the numbers stay bright */
+.attr.is-raise-blocked input[type="range"] { filter: saturate(0.15) brightness(0.75); }
+.attr.is-raise-blocked .range-wrap::after { opacity: 0.35; }
+
+.attr.is-locked { background: rgba(255, 199, 77, 0.06); }
+.attr.is-locked .attr-name { color: var(--gold); }
+
+.attr.is-frozen { background: rgba(53, 167, 255, 0.06); }
+.attr.is-frozen .attr-name { color: #6cc4ff; }
+
+.attr.is-maxed .rating-input { color: var(--text); }
+
+.attr.is-locked input[type="range"],
+.attr.is-frozen input[type="range"] { opacity: 0.45; }
+
+.attr.is-maxed input[type="range"] { filter: saturate(0.55); }
+
+/* --------------------------------------------------------- breaker chips */
+
+.rungs {
+  display: flex;
+  gap: 4px;
+  margin-top: 2px;
+  flex-wrap: wrap;
+  min-height: 0;
+}
+
+.rung {
+  padding: 1px 7px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: #0a0e14;
+  font-size: var(--attr-rung-size);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  color: var(--muted-2);
+  transition: all 0.12s ease;
+}
+
+.rung:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+
+.rung[aria-pressed="true"] {
+  background: var(--gold-soft);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.rung:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* Below 99 OVR a rung is pending, not spent: it still has a real gain to give
+   once the build is complete, so it stays legible with a dashed gold shell. */
+.rung.is-ovr-locked:disabled {
+  opacity: 0.85;
+  color: var(--muted);
+  border-style: dashed;
+  border-color: rgba(255, 199, 77, 0.45);
+  background: rgba(255, 199, 77, 0.05);
+}
+
+@media (pointer: coarse) {
+  .step { width: 28px; height: 28px; font-size: 1rem; }
+}

@@ -1,0 +1,276 @@
+/* ==========================================================================
+   Page shell, top bar, three-column grid and panels
+   ========================================================================== */
+
+.app {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 18px 18px 96px;
+}
+
+/* ------------------------------------------------------------------ topbar */
+
+.topbar {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) auto auto minmax(140px, 1fr);
+  align-items: center;
+  gap: 18px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, rgba(19, 25, 35, 0.95), rgba(10, 13, 18, 0.95));
+  box-shadow: var(--shadow);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: end;
+}
+
+.boot-status {
+  max-width: 190px;
+  font-size: 0.68rem;
+  line-height: 1.2;
+  color: var(--muted-2);
+  text-align: right;
+}
+
+.boot-status:empty {
+  display: none;
+}
+
+.boot-status[data-tone="error"] {
+  color: var(--danger);
+}
+
+.optimizer-open {
+  padding: 7px 14px;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: var(--gold);
+  font-weight: 800;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.optimizer-open:hover {
+  background: rgba(255, 199, 77, 0.22);
+}
+
+.brand {
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.brand strong {
+  display: block;
+  font-size: 1.15rem;
+  letter-spacing: 0.06em;
+  color: var(--text);
+}
+
+.ovr-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-self: center;
+}
+
+.ovr-ring {
+  --pct: 25%;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background:
+    conic-gradient(var(--gold) calc(var(--pct) * 1), rgba(255, 255, 255, 0.06) 0),
+    var(--panel-2);
+  position: relative;
+  transition: background 0.18s ease;
+}
+
+.ovr-ring::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: #0a0e14;
+}
+
+.ovr-value {
+  position: relative;
+  z-index: 1;
+  font-size: 1.9rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.ovr-meta { min-width: 210px; }
+
+.ovr-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+  font-weight: 700;
+}
+
+.ovr-bar {
+  height: 7px;
+  margin: 7px 0 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+
+.ovr-bar-fill {
+  height: 100%;
+  width: 25%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #35a7ff, #39dc65 60%, var(--gold));
+  transition: width 0.16s ease;
+}
+
+.ovr-sub {
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.body-summary {
+  justify-self: end;
+  text-align: right;
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.body-summary .complete {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--gold-soft);
+  color: var(--gold);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ----------------------------------------------------------------- layout */
+
+.layout {
+  display: grid;
+  grid-template-columns: 268px minmax(0, 1fr) 332px;
+  gap: 16px;
+  align-items: start;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--panel), #0b0f15);
+  padding: 14px;
+}
+
+.body-content,
+.attributes-content {
+  min-width: 0;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+/* Reversed so the token strip can sit at the far right of the attributes head. */
+.attributes-panel .panel-head {
+  flex-wrap: wrap;
+}
+
+/* Two balanced columns of attribute groups. */
+.attr-columns { columns: 2; column-gap: 22px; }
+
+.attr-columns .attr-group {
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  margin-bottom: 8px;
+}
+
+/* ---------------------------------------------------------- token strip */
+
+.token-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-left: auto;
+  justify-content: flex-end;
+}
+
+.token {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: #0a0e14;
+  font-size: 0.66rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.token b {
+  color: var(--accent, var(--muted));
+  font-weight: 800;
+}
+
+.token .slots { color: var(--muted-2); font-size: 0.62rem; }
+
+.token.total {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: var(--gold-soft);
+  font-weight: 800;
+}
+
+/* ------------------------------------------------------------- responsive */
+
+@media (max-width: 1240px) {
+  .layout { grid-template-columns: 252px minmax(0, 1fr); }
+  .side { grid-column: 1 / -1; }
+}
+
+@media (max-width: 960px) {
+  .attr-columns { columns: 1; }
+}
+
+@media (max-width: 780px) {
+  .app { padding: 12px 12px 110px; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .topbar { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .topbar-actions { justify-self: center; }
+  .body-summary { justify-self: center; text-align: center; }
+  .token-strip { margin: 0 0 8px; justify-content: flex-start; }
+  .attributes-panel .panel-head { flex-wrap: wrap; }
+}

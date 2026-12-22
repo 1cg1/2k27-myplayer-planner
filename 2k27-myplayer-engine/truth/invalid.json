@@ -1,0 +1,3714 @@
+{
+  "schemaVersion": 1,
+  "engineVersion": "1.0.0",
+  "seed": 20261106,
+  "count": 94,
+  "cases": [
+    {
+      "id": "invalid-0001",
+      "kind": "illegal-body",
+      "reason": "weight-too-high",
+      "position": "PG",
+      "body": {
+        "heightInches": 74,
+        "weightPounds": 221,
+        "wingspanInches": 77
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": false,
+        "oracle": "null",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0002",
+      "kind": "illegal-body",
+      "reason": "weight-too-low",
+      "position": "PG",
+      "body": {
+        "heightInches": 74,
+        "weightPounds": 164,
+        "wingspanInches": 77
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": false,
+        "oracle": "null",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0003",
+      "kind": "illegal-body",
+      "reason": "wingspan-too-high",
+      "position": "PG",
+      "body": {
+        "heightInches": 74,
+        "weightPounds": 193,
+        "wingspanInches": 81
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": false,
+        "oracle": "null",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0004",
+      "kind": "illegal-body",
+      "reason": "wingspan-too-low",
+      "position": "PG",
+      "body": {
+        "heightInches": 74,
+        "weightPounds": 193,
+        "wingspanInches": 73
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": false,
+        "oracle": "null",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0005",
+      "kind": "illegal-body",
+      "reason": "height-below-position-range",
+      "position": "PG",
+      "body": {
+        "heightInches": 68,
+        "weightPounds": 193,
+        "wingspanInches": 77
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": false,
+        "oracle": "null",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0006",
+      "kind": "illegal-body",
+      "reason": "height-above-position-range",
+      "position": "PG",
+      "body": {
+        "heightInches": 80,
+        "weightPounds": 193,
+        "wingspanInches": 77
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": false,
+        "oracle": "null",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0007",
+      "kind": "illegal-body",
+      "reason": "weight-too-high",
+      "position": "SG",
+      "body": {
+        "heightInches": 76,
+        "weightPounds": 236,
+        "wingspanInches": 79
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": false,
+        "oracle": "null",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0008",
+      "kind": "illegal-body",
+      "reason": "weight-too-low",
+      "position": "SG",
+      "body": {
+        "heightInches": 76,
+        "weightPounds": 174,
+        "wingspanInches": 79
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": false,
+        "oracle": "null",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0009",
+      "kind": "illegal-body",
+      "reason": "wingspan-too-high",
+      "position": "SG",
+      "body": {
+        "heightInches": 76,
+        "weightPounds": 205,
+        "wingspanInches": 83
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": false,
+        "oracle": "null",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0010",
+      "kind": "illegal-body",
+      "reason": "wingspan-too-low",
+      "position": "SG",
+      "body": {
+        "heightInches": 76,
+        "weightPounds": 205,
+        "wingspanInches": 75
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": false,
+        "oracle": "null",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0011",
+      "kind": "illegal-body",
+      "reason": "height-below-position-range",
+      "position": "SG",
+      "body": {
+        "heightInches": 71,
+        "weightPounds": 205,
+        "wingspanInches": 79
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": false,
+        "oracle": "null",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0012",
+      "kind": "illegal-body",
+      "reason": "height-above-position-range",
+      "position": "SG",
+      "body": {
+        "heightInches": 81,
+        "weightPounds": 205,
+        "wingspanInches": 79
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": false,
+        "oracle": "null",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0013",
+      "kind": "illegal-body",
+      "reason": "weight-too-high",
+      "position": "SF",
+      "body": {
+        "heightInches": 79,
+        "weightPounds": 251,
+        "wingspanInches": 82
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": false,
+        "oracle": "null",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0014",
+      "kind": "illegal-body",
+      "reason": "weight-too-low",
+      "position": "SF",
+      "body": {
+        "heightInches": 79,
+        "weightPounds": 179,
+        "wingspanInches": 82
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": false,
+        "oracle": "null",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0015",
+      "kind": "illegal-body",
+      "reason": "wingspan-too-high",
+      "position": "SF",
+      "body": {
+        "heightInches": 79,
+        "weightPounds": 215,
+        "wingspanInches": 86
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": false,
+        "oracle": "null",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0016",
+      "kind": "illegal-body",
+      "reason": "wingspan-too-low",
+      "position": "SF",
+      "body": {
+        "heightInches": 79,
+        "weightPounds": 215,
+        "wingspanInches": 78
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": false,
+        "oracle": "null",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0017",
+      "kind": "illegal-body",
+      "reason": "height-below-position-range",
+      "position": "SF",
+      "body": {
+        "heightInches": 75,
+        "weightPounds": 215,
+        "wingspanInches": 82
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": false,
+        "oracle": "null",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0018",
+      "kind": "illegal-body",
+      "reason": "height-above-position-range",
+      "position": "SF",
+      "body": {
+        "heightInches": 83,
+        "weightPounds": 215,
+        "wingspanInches": 82
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": false,
+        "oracle": "null",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0019",
+      "kind": "illegal-body",
+      "reason": "weight-too-high",
+      "position": "PF",
+      "body": {
+        "heightInches": 81,
+        "weightPounds": 286,
+        "wingspanInches": 84
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": false,
+        "oracle": "null",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0020",
+      "kind": "illegal-body",
+      "reason": "weight-too-low",
+      "position": "PF",
+      "body": {
+        "heightInches": 81,
+        "weightPounds": 209,
+        "wingspanInches": 84
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": false,
+        "oracle": "null",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0021",
+      "kind": "illegal-body",
+      "reason": "wingspan-too-high",
+      "position": "PF",
+      "body": {
+        "heightInches": 81,
+        "weightPounds": 248,
+        "wingspanInches": 88
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": false,
+        "oracle": "null",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0022",
+      "kind": "illegal-body",
+      "reason": "wingspan-too-low",
+      "position": "PF",
+      "body": {
+        "heightInches": 81,
+        "weightPounds": 248,
+        "wingspanInches": 80
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": false,
+        "oracle": "null",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0023",
+      "kind": "illegal-body",
+      "reason": "height-below-position-range",
+      "position": "PF",
+      "body": {
+        "heightInches": 76,
+        "weightPounds": 248,
+        "wingspanInches": 84
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": false,
+        "oracle": "null",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0024",
+      "kind": "illegal-body",
+      "reason": "height-above-position-range",
+      "position": "PF",
+      "body": {
+        "heightInches": 85,
+        "weightPounds": 248,
+        "wingspanInches": 84
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": false,
+        "oracle": "null",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0025",
+      "kind": "illegal-body",
+      "reason": "weight-too-high",
+      "position": "C",
+      "body": {
+        "heightInches": 84,
+        "weightPounds": 291,
+        "wingspanInches": 87
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": false,
+        "oracle": "null",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0026",
+      "kind": "illegal-body",
+      "reason": "weight-too-low",
+      "position": "C",
+      "body": {
+        "heightInches": 84,
+        "weightPounds": 214,
+        "wingspanInches": 87
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": false,
+        "oracle": "null",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0027",
+      "kind": "illegal-body",
+      "reason": "wingspan-too-high",
+      "position": "C",
+      "body": {
+        "heightInches": 84,
+        "weightPounds": 253,
+        "wingspanInches": 91
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": false,
+        "oracle": "null",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0028",
+      "kind": "illegal-body",
+      "reason": "wingspan-too-low",
+      "position": "C",
+      "body": {
+        "heightInches": 84,
+        "weightPounds": 253,
+        "wingspanInches": 83
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": false,
+        "oracle": "null",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0029",
+      "kind": "illegal-body",
+      "reason": "height-below-position-range",
+      "position": "C",
+      "body": {
+        "heightInches": 78,
+        "weightPounds": 253,
+        "wingspanInches": 87
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": false,
+        "oracle": "null",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0030",
+      "kind": "illegal-body",
+      "reason": "height-above-position-range",
+      "position": "C",
+      "body": {
+        "heightInches": 89,
+        "weightPounds": 253,
+        "wingspanInches": 87
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": false,
+        "oracle": "null",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0031",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "PF",
+      "body": {
+        "heightInches": 80,
+        "weightPounds": 275,
+        "wingspanInches": 86
+      },
+      "ratings": [
+        99,
+        99,
+        99,
+        99,
+        98,
+        86,
+        81,
+        98,
+        99,
+        86,
+        74,
+        99,
+        98,
+        97,
+        94,
+        92,
+        99,
+        83,
+        74,
+        99,
+        92
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0032",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "C",
+      "body": {
+        "heightInches": 87,
+        "weightPounds": 230,
+        "wingspanInches": 93
+      },
+      "ratings": [
+        99,
+        85,
+        80,
+        99,
+        99,
+        78,
+        76,
+        89,
+        99,
+        49,
+        44,
+        88,
+        63,
+        60,
+        99,
+        96,
+        98,
+        66,
+        48,
+        73,
+        75
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0033",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "SG",
+      "body": {
+        "heightInches": 75,
+        "weightPounds": 198,
+        "wingspanInches": 76
+      },
+      "ratings": [
+        94,
+        94,
+        92,
+        50,
+        80,
+        99,
+        98,
+        99,
+        99,
+        97,
+        92,
+        73,
+        97,
+        95,
+        60,
+        63,
+        63,
+        97,
+        96,
+        77,
+        99
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0034",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "PG",
+      "body": {
+        "heightInches": 74,
+        "weightPounds": 193,
+        "wingspanInches": 80
+      },
+      "ratings": [
+        99,
+        99,
+        95,
+        49,
+        75,
+        90,
+        88,
+        99,
+        99,
+        98,
+        93,
+        69,
+        99,
+        99,
+        66,
+        64,
+        67,
+        97,
+        96,
+        66,
+        99
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0035",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "SF",
+      "body": {
+        "heightInches": 80,
+        "weightPounds": 185,
+        "wingspanInches": 83
+      },
+      "ratings": [
+        99,
+        99,
+        95,
+        98,
+        95,
+        91,
+        86,
+        98,
+        99,
+        86,
+        80,
+        89,
+        91,
+        90,
+        85,
+        74,
+        80,
+        89,
+        89,
+        74,
+        98
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0036",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "PF",
+      "body": {
+        "heightInches": 79,
+        "weightPounds": 233,
+        "wingspanInches": 82
+      },
+      "ratings": [
+        99,
+        99,
+        96,
+        97,
+        94,
+        93,
+        87,
+        99,
+        99,
+        91,
+        80,
+        99,
+        96,
+        95,
+        79,
+        78,
+        85,
+        89,
+        83,
+        97,
+        96
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0037",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "PG",
+      "body": {
+        "heightInches": 74,
+        "weightPounds": 171,
+        "wingspanInches": 80
+      },
+      "ratings": [
+        99,
+        99,
+        95,
+        49,
+        73,
+        90,
+        88,
+        99,
+        99,
+        98,
+        94,
+        66,
+        91,
+        99,
+        66,
+        61,
+        64,
+        98,
+        99,
+        52,
+        99
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0038",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "SG",
+      "body": {
+        "heightInches": 72,
+        "weightPounds": 205,
+        "wingspanInches": 74
+      },
+      "ratings": [
+        97,
+        97,
+        88,
+        25,
+        70,
+        99,
+        97,
+        99,
+        99,
+        99,
+        95,
+        60,
+        99,
+        99,
+        57,
+        56,
+        64,
+        95,
+        94,
+        82,
+        99
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0039",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "C",
+      "body": {
+        "heightInches": 82,
+        "weightPounds": 250,
+        "wingspanInches": 82
+      },
+      "ratings": [
+        92,
+        89,
+        85,
+        94,
+        99,
+        94,
+        91,
+        94,
+        99,
+        78,
+        65,
+        99,
+        80,
+        73,
+        88,
+        88,
+        89,
+        74,
+        67,
+        99,
+        88
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0040",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "PG",
+      "body": {
+        "heightInches": 72,
+        "weightPounds": 180,
+        "wingspanInches": 78
+      },
+      "ratings": [
+        99,
+        99,
+        92,
+        25,
+        68,
+        91,
+        89,
+        99,
+        99,
+        99,
+        97,
+        57,
+        99,
+        99,
+        62,
+        58,
+        66,
+        97,
+        98,
+        60,
+        99
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0041",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "SF",
+      "body": {
+        "heightInches": 79,
+        "weightPounds": 250,
+        "wingspanInches": 79
+      },
+      "ratings": [
+        92,
+        92,
+        90,
+        91,
+        95,
+        98,
+        92,
+        99,
+        99,
+        91,
+        80,
+        99,
+        91,
+        88,
+        70,
+        74,
+        81,
+        89,
+        80,
+        99,
+        96
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0042",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "SF",
+      "body": {
+        "heightInches": 82,
+        "weightPounds": 200,
+        "wingspanInches": 85
+      },
+      "ratings": [
+        99,
+        96,
+        91,
+        99,
+        99,
+        88,
+        86,
+        94,
+        99,
+        78,
+        72,
+        88,
+        84,
+        78,
+        96,
+        81,
+        83,
+        82,
+        78,
+        76,
+        93
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0043",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "C",
+      "body": {
+        "heightInches": 81,
+        "weightPounds": 250,
+        "wingspanInches": 81
+      },
+      "ratings": [
+        92,
+        90,
+        87,
+        93,
+        99,
+        94,
+        91,
+        95,
+        99,
+        80,
+        69,
+        99,
+        88,
+        78,
+        81,
+        86,
+        87,
+        80,
+        75,
+        99,
+        91
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0044",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "C",
+      "body": {
+        "heightInches": 83,
+        "weightPounds": 253,
+        "wingspanInches": 88
+      },
+      "ratings": [
+        99,
+        98,
+        90,
+        99,
+        99,
+        84,
+        82,
+        93,
+        99,
+        71,
+        61,
+        99,
+        72,
+        75,
+        99,
+        99,
+        99,
+        72,
+        61,
+        96,
+        85
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0045",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "PG",
+      "body": {
+        "heightInches": 75,
+        "weightPounds": 216,
+        "wingspanInches": 78
+      },
+      "ratings": [
+        99,
+        99,
+        94,
+        51,
+        82,
+        96,
+        94,
+        99,
+        99,
+        97,
+        91,
+        77,
+        99,
+        99,
+        63,
+        68,
+        68,
+        96,
+        92,
+        87,
+        99
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0046",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "PG",
+      "body": {
+        "heightInches": 69,
+        "weightPounds": 165,
+        "wingspanInches": 72
+      },
+      "ratings": [
+        99,
+        99,
+        75,
+        25,
+        60,
+        99,
+        99,
+        99,
+        99,
+        99,
+        99,
+        44,
+        92,
+        99,
+        51,
+        47,
+        58,
+        98,
+        99,
+        57,
+        99
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0047",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "PG",
+      "body": {
+        "heightInches": 70,
+        "weightPounds": 179,
+        "wingspanInches": 71
+      },
+      "ratings": [
+        94,
+        94,
+        77,
+        25,
+        62,
+        99,
+        99,
+        99,
+        99,
+        99,
+        98,
+        49,
+        97,
+        99,
+        51,
+        47,
+        59,
+        97,
+        99,
+        68,
+        99
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0048",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "SG",
+      "body": {
+        "heightInches": 73,
+        "weightPounds": 215,
+        "wingspanInches": 73
+      },
+      "ratings": [
+        92,
+        92,
+        87,
+        35,
+        72,
+        99,
+        99,
+        99,
+        99,
+        98,
+        94,
+        64,
+        99,
+        94,
+        56,
+        56,
+        62,
+        95,
+        90,
+        90,
+        99
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0049",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "C",
+      "body": {
+        "heightInches": 87,
+        "weightPounds": 230,
+        "wingspanInches": 90
+      },
+      "ratings": [
+        99,
+        80,
+        76,
+        99,
+        99,
+        84,
+        83,
+        89,
+        99,
+        58,
+        44,
+        88,
+        63,
+        57,
+        99,
+        90,
+        91,
+        66,
+        48,
+        77,
+        75
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0050",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "SG",
+      "body": {
+        "heightInches": 74,
+        "weightPounds": 199,
+        "wingspanInches": 77
+      },
+      "ratings": [
+        99,
+        99,
+        92,
+        47,
+        76,
+        96,
+        95,
+        99,
+        99,
+        98,
+        93,
+        71,
+        99,
+        99,
+        62,
+        61,
+        64,
+        97,
+        94,
+        74,
+        99
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0051",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "PG",
+      "body": {
+        "heightInches": 72,
+        "weightPounds": 205,
+        "wingspanInches": 72
+      },
+      "ratings": [
+        92,
+        92,
+        85,
+        25,
+        70,
+        99,
+        99,
+        99,
+        99,
+        99,
+        95,
+        60,
+        99,
+        95,
+        54,
+        54,
+        62,
+        95,
+        94,
+        85,
+        99
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0052",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "SG",
+      "body": {
+        "heightInches": 73,
+        "weightPounds": 165,
+        "wingspanInches": 79
+      },
+      "ratings": [
+        99,
+        99,
+        93,
+        37,
+        68,
+        91,
+        88,
+        99,
+        99,
+        98,
+        96,
+        57,
+        90,
+        99,
+        64,
+        56,
+        63,
+        99,
+        99,
+        48,
+        99
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0053",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "PF",
+      "body": {
+        "heightInches": 81,
+        "weightPounds": 285,
+        "wingspanInches": 85
+      },
+      "ratings": [
+        99,
+        99,
+        95,
+        99,
+        99,
+        87,
+        84,
+        95,
+        99,
+        80,
+        67,
+        99,
+        90,
+        86,
+        94,
+        99,
+        99,
+        77,
+        69,
+        99,
+        88
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0054",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "SG",
+      "body": {
+        "heightInches": 75,
+        "weightPounds": 198,
+        "wingspanInches": 78
+      },
+      "ratings": [
+        99,
+        99,
+        94,
+        51,
+        80,
+        96,
+        94,
+        99,
+        99,
+        97,
+        92,
+        73,
+        99,
+        99,
+        63,
+        66,
+        66,
+        97,
+        96,
+        74,
+        99
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0055",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "PF",
+      "body": {
+        "heightInches": 79,
+        "weightPounds": 233,
+        "wingspanInches": 84
+      },
+      "ratings": [
+        99,
+        99,
+        99,
+        99,
+        94,
+        89,
+        83,
+        99,
+        99,
+        91,
+        80,
+        99,
+        99,
+        99,
+        84,
+        81,
+        89,
+        89,
+        83,
+        93,
+        96
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0056",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "SG",
+      "body": {
+        "heightInches": 79,
+        "weightPounds": 180,
+        "wingspanInches": 79
+      },
+      "ratings": [
+        92,
+        92,
+        90,
+        91,
+        92,
+        98,
+        92,
+        99,
+        99,
+        91,
+        83,
+        89,
+        87,
+        88,
+        70,
+        67,
+        73,
+        91,
+        91,
+        76,
+        99
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0057",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "SG",
+      "body": {
+        "heightInches": 77,
+        "weightPounds": 203,
+        "wingspanInches": 77
+      },
+      "ratings": [
+        92,
+        92,
+        90,
+        64,
+        89,
+        99,
+        99,
+        99,
+        99,
+        95,
+        88,
+        79,
+        91,
+        92,
+        62,
+        67,
+        69,
+        96,
+        93,
+        82,
+        98
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0058",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "SG",
+      "body": {
+        "heightInches": 80,
+        "weightPounds": 185,
+        "wingspanInches": 83
+      },
+      "ratings": [
+        99,
+        99,
+        95,
+        98,
+        95,
+        91,
+        86,
+        98,
+        99,
+        86,
+        80,
+        89,
+        91,
+        90,
+        85,
+        74,
+        80,
+        89,
+        89,
+        74,
+        98
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0059",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "C",
+      "body": {
+        "heightInches": 84,
+        "weightPounds": 253,
+        "wingspanInches": 84
+      },
+      "ratings": [
+        92,
+        84,
+        78,
+        96,
+        99,
+        94,
+        90,
+        92,
+        99,
+        74,
+        57,
+        99,
+        65,
+        62,
+        93,
+        93,
+        94,
+        68,
+        55,
+        99,
+        82
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0060",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "PG",
+      "body": {
+        "heightInches": 76,
+        "weightPounds": 220,
+        "wingspanInches": 82
+      },
+      "ratings": [
+        99,
+        99,
+        99,
+        65,
+        86,
+        90,
+        88,
+        99,
+        99,
+        96,
+        89,
+        80,
+        99,
+        99,
+        71,
+        76,
+        81,
+        96,
+        93,
+        82,
+        99
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0061",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "PF",
+      "body": {
+        "heightInches": 79,
+        "weightPounds": 270,
+        "wingspanInches": 79
+      },
+      "ratings": [
+        92,
+        92,
+        90,
+        91,
+        96,
+        98,
+        92,
+        99,
+        99,
+        91,
+        79,
+        99,
+        92,
+        88,
+        70,
+        76,
+        84,
+        88,
+        77,
+        99,
+        95
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0062",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "C",
+      "body": {
+        "heightInches": 83,
+        "weightPounds": 215,
+        "wingspanInches": 88
+      },
+      "ratings": [
+        99,
+        99,
+        91,
+        99,
+        99,
+        84,
+        82,
+        93,
+        99,
+        71,
+        67,
+        90,
+        76,
+        75,
+        99,
+        89,
+        91,
+        78,
+        72,
+        76,
+        90
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0063",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "PF",
+      "body": {
+        "heightInches": 82,
+        "weightPounds": 248,
+        "wingspanInches": 82
+      },
+      "ratings": [
+        92,
+        89,
+        85,
+        94,
+        99,
+        94,
+        91,
+        94,
+        99,
+        78,
+        66,
+        99,
+        80,
+        73,
+        88,
+        88,
+        88,
+        74,
+        68,
+        99,
+        88
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0064",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "SF",
+      "body": {
+        "heightInches": 77,
+        "weightPounds": 213,
+        "wingspanInches": 83
+      },
+      "ratings": [
+        99,
+        99,
+        99,
+        71,
+        89,
+        90,
+        87,
+        99,
+        99,
+        95,
+        88,
+        81,
+        99,
+        99,
+        72,
+        78,
+        80,
+        96,
+        92,
+        79,
+        98
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0065",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "SG",
+      "body": {
+        "heightInches": 75,
+        "weightPounds": 170,
+        "wingspanInches": 75
+      },
+      "ratings": [
+        92,
+        92,
+        90,
+        49,
+        77,
+        99,
+        99,
+        99,
+        99,
+        97,
+        93,
+        68,
+        85,
+        93,
+        59,
+        58,
+        58,
+        99,
+        99,
+        56,
+        99
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0066",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "PG",
+      "body": {
+        "heightInches": 74,
+        "weightPounds": 165,
+        "wingspanInches": 77
+      },
+      "ratings": [
+        99,
+        99,
+        92,
+        47,
+        73,
+        96,
+        95,
+        99,
+        99,
+        98,
+        94,
+        65,
+        84,
+        99,
+        62,
+        57,
+        60,
+        99,
+        99,
+        50,
+        99
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0067",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "PF",
+      "body": {
+        "heightInches": 81,
+        "weightPounds": 268,
+        "wingspanInches": 87
+      },
+      "ratings": [
+        99,
+        99,
+        99,
+        99,
+        99,
+        83,
+        80,
+        95,
+        99,
+        80,
+        68,
+        99,
+        91,
+        90,
+        99,
+        99,
+        99,
+        78,
+        72,
+        99,
+        89
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0068",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "PG",
+      "body": {
+        "heightInches": 71,
+        "weightPounds": 175,
+        "wingspanInches": 73
+      },
+      "ratings": [
+        97,
+        97,
+        83,
+        25,
+        63,
+        99,
+        99,
+        99,
+        99,
+        99,
+        98,
+        52,
+        94,
+        99,
+        55,
+        48,
+        59,
+        97,
+        99,
+        61,
+        99
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0069",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "PG",
+      "body": {
+        "heightInches": 71,
+        "weightPounds": 190,
+        "wingspanInches": 74
+      },
+      "ratings": [
+        99,
+        99,
+        84,
+        25,
+        64,
+        99,
+        97,
+        99,
+        99,
+        99,
+        97,
+        55,
+        99,
+        99,
+        56,
+        50,
+        63,
+        96,
+        97,
+        74,
+        99
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0070",
+      "kind": "budget",
+      "reason": "over-budget-spread",
+      "position": "C",
+      "body": {
+        "heightInches": 86,
+        "weightPounds": 220,
+        "wingspanInches": 89
+      },
+      "ratings": [
+        99,
+        84,
+        78,
+        99,
+        99,
+        85,
+        83,
+        90,
+        99,
+        62,
+        51,
+        87,
+        66,
+        60,
+        99,
+        89,
+        90,
+        68,
+        52,
+        77,
+        79
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "accepted-false",
+        "rejectionKind": "budget",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0071",
+      "kind": "non-integer-rating",
+      "reason": "fractional-rating",
+      "position": "PF",
+      "body": {
+        "heightInches": 81,
+        "weightPounds": 210,
+        "wingspanInches": 87
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25.5,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "throws-RangeError",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0072",
+      "kind": "non-integer-rating",
+      "reason": "fractional-rating",
+      "position": "PG",
+      "body": {
+        "heightInches": 74,
+        "weightPounds": 193,
+        "wingspanInches": 80
+      },
+      "ratings": [
+        25,
+        25,
+        25.5,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "throws-RangeError",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0073",
+      "kind": "non-integer-rating",
+      "reason": "fractional-rating",
+      "position": "PG",
+      "body": {
+        "heightInches": 79,
+        "weightPounds": 205,
+        "wingspanInches": 82
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25.5,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "throws-RangeError",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0074",
+      "kind": "non-integer-rating",
+      "reason": "fractional-rating",
+      "position": "SF",
+      "body": {
+        "heightInches": 77,
+        "weightPounds": 221,
+        "wingspanInches": 83
+      },
+      "ratings": [
+        25.5,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "throws-RangeError",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0075",
+      "kind": "non-integer-rating",
+      "reason": "fractional-rating",
+      "position": "PG",
+      "body": {
+        "heightInches": 78,
+        "weightPounds": 230,
+        "wingspanInches": 78
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25.5,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "throws-RangeError",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0076",
+      "kind": "non-integer-rating",
+      "reason": "fractional-rating",
+      "position": "PG",
+      "body": {
+        "heightInches": 78,
+        "weightPounds": 230,
+        "wingspanInches": 84
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25.5,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "throws-RangeError",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0077",
+      "kind": "non-integer-rating",
+      "reason": "fractional-rating",
+      "position": "C",
+      "body": {
+        "heightInches": 80,
+        "weightPounds": 215,
+        "wingspanInches": 80
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25.5,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "throws-RangeError",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0078",
+      "kind": "non-integer-rating",
+      "reason": "fractional-rating",
+      "position": "PF",
+      "body": {
+        "heightInches": 79,
+        "weightPounds": 233,
+        "wingspanInches": 79
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25.5,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "throws-RangeError",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0079",
+      "kind": "non-integer-rating",
+      "reason": "fractional-rating",
+      "position": "SG",
+      "body": {
+        "heightInches": 77,
+        "weightPounds": 203,
+        "wingspanInches": 80
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25.5,
+        25
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "throws-RangeError",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0080",
+      "kind": "non-integer-rating",
+      "reason": "fractional-rating",
+      "position": "C",
+      "body": {
+        "heightInches": 82,
+        "weightPounds": 250,
+        "wingspanInches": 85
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25.5,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "throws-RangeError",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0081",
+      "kind": "non-integer-rating",
+      "reason": "fractional-rating",
+      "position": "SG",
+      "body": {
+        "heightInches": 77,
+        "weightPounds": 235,
+        "wingspanInches": 80
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25.5,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "throws-RangeError",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0082",
+      "kind": "non-integer-rating",
+      "reason": "fractional-rating",
+      "position": "PG",
+      "body": {
+        "heightInches": 70,
+        "weightPounds": 150,
+        "wingspanInches": 70
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25.5,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "throws-RangeError",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0083",
+      "kind": "non-integer-rating",
+      "reason": "fractional-rating",
+      "position": "SG",
+      "body": {
+        "heightInches": 73,
+        "weightPounds": 190,
+        "wingspanInches": 74
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25.5,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "throws-RangeError",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0084",
+      "kind": "non-integer-rating",
+      "reason": "fractional-rating",
+      "position": "SF",
+      "body": {
+        "heightInches": 82,
+        "weightPounds": 217,
+        "wingspanInches": 87
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25.5
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "throws-RangeError",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0085",
+      "kind": "non-integer-rating",
+      "reason": "fractional-rating",
+      "position": "SF",
+      "body": {
+        "heightInches": 77,
+        "weightPounds": 175,
+        "wingspanInches": 77
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25.5,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "throws-RangeError",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0086",
+      "kind": "non-integer-rating",
+      "reason": "fractional-rating",
+      "position": "PG",
+      "body": {
+        "heightInches": 71,
+        "weightPounds": 175,
+        "wingspanInches": 74
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25.5,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "throws-RangeError",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0087",
+      "kind": "non-integer-rating",
+      "reason": "fractional-rating",
+      "position": "C",
+      "body": {
+        "heightInches": 86,
+        "weightPounds": 290,
+        "wingspanInches": 89
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25.5,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "throws-RangeError",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0088",
+      "kind": "non-integer-rating",
+      "reason": "fractional-rating",
+      "position": "SF",
+      "body": {
+        "heightInches": 77,
+        "weightPounds": 213,
+        "wingspanInches": 83
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25.5
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "throws-RangeError",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0089",
+      "kind": "non-integer-rating",
+      "reason": "fractional-rating",
+      "position": "PG",
+      "body": {
+        "heightInches": 72,
+        "weightPounds": 180,
+        "wingspanInches": 75
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25.5,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "throws-RangeError",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0090",
+      "kind": "non-integer-rating",
+      "reason": "fractional-rating",
+      "position": "C",
+      "body": {
+        "heightInches": 84,
+        "weightPounds": 290,
+        "wingspanInches": 90
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25.5,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "throws-RangeError",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0091",
+      "kind": "non-integer-rating",
+      "reason": "fractional-rating",
+      "position": "C",
+      "body": {
+        "heightInches": 85,
+        "weightPounds": 286,
+        "wingspanInches": 91
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25.5,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "throws-RangeError",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0092",
+      "kind": "non-integer-rating",
+      "reason": "fractional-rating",
+      "position": "PF",
+      "body": {
+        "heightInches": 79,
+        "weightPounds": 210,
+        "wingspanInches": 84
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25.5,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "throws-RangeError",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0093",
+      "kind": "non-integer-rating",
+      "reason": "fractional-rating",
+      "position": "PF",
+      "body": {
+        "heightInches": 78,
+        "weightPounds": 265,
+        "wingspanInches": 78
+      },
+      "ratings": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25.5,
+        25
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "throws-RangeError",
+        "validationLegal": false
+      }
+    },
+    {
+      "id": "invalid-0094",
+      "kind": "non-integer-rating",
+      "reason": "fractional-rating",
+      "position": "SF",
+      "body": {
+        "heightInches": 79,
+        "weightPounds": 180,
+        "wingspanInches": 85
+      },
+      "ratings": [
+        25,
+        25,
+        25.5,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "expected": {
+        "capsLegal": true,
+        "oracle": "throws-RangeError",
+        "validationLegal": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,221 @@
+# 2k27-myplayer-planner-gui
+
+Modular GUI for the NBA 2K MyPLAYER builder. It renders the builder board against the
+engine in [`../2k27-myplayer-engine/`](../2k27-myplayer-engine/) and the reverse solver in
+[`../2k27-myplayer-optimizer/`](../2k27-myplayer-optimizer/), and contains no game maths of
+its own.
+
+Everything the GUI imports comes from `src/`, `styles/` and the engine folder.
+
+## What is included
+
+- Position picker and legal height / weight / wingspan sliders with steppers.
+- 21 attribute rows with sliders, number inputs, − / + steppers and per-row locks.
+- Body ceilings drawn inside the bar (`MAX 97`), plus `+N` / `−N` cap deltas after a body move.
+- Raise-blocked reasons: `AT MAX`, `99 OVR`, `BUDGET`, `LINKED`.
+- Cap breaker budget, five rung chips per attribute, release-all, and the pending-99 style.
+- Live OVR card: displayed value, detailed line, headroom and complete / over-budget states.
+- Badge tokens and live slots per discipline.
+- Badge panel with discipline filters, unlocked-only toggle, tier pips, height locks and
+  per-requirement met / missed rows.
+- Status line for accepted cascades and rejected edits, and a reset button.
+- Optimizer panel: position, earned cap breakers, **max-desired fill by default** (max total
+  and balanced are still selectable), and height / weight / wingspan sliders with an
+  **Any / Exact / Range** toggle per axis. All three start on **Any**, which sends `null` so
+  the solver searches every legal height, weight and span. **Exact** shows one slider;
+  **Range** reveals a second for a minimum and maximum, and the two tracks keep a fixed scale
+  so dragging one thumb never rescales or moves the other. Height is set first: weight and
+  wingspan stay on Any until a height is chosen, then their legal windows are re-derived from
+  the selected height (or height range). All 21 attributes are listed in two columns with
+  `at least` / `exactly` / `at most` and a value box; a **blank value box means the attribute
+  is not a goal**. Max desired treats an `at least` value as a floor: it pushes the chosen
+  attributes to their ceilings and keeps the rest of the board as lean as the 99 rule allows,
+  and each goal line reports the ceiling it ran into. Results include alternatives and
+  one-click apply through `store.loadBuild`.
+- A top-bar **Optimizer** button expands and scrolls to the collapsible optimizer panel. The
+  panel starts collapsed; click its summary row or the top-bar button to expand it.
+
+## Not included yet
+
+- Share codes and JSON export.
+- A Web Worker for very wide optimizer body ranges; the panel solves synchronously after
+  a paint frame.
+- The single-file build. The source is modular on purpose; a later bundler can inline these
+  modules, the engine modules, the optimizer modules and the engine data into one
+  deployable HTML file.
+
+## Requirements
+
+- Node.js 18+ for the dev server and the tests.
+- Any static file server that serves the repository root. ES modules and `fetch` do not work
+  from `file://`.
+
+No dependencies are installed.
+
+## Run
+
+```bash
+cd 2k27-myplayer-planner-gui
+node tools/serve.mjs
+# open http://localhost:5173/2k27-myplayer-planner-gui/
+```
+
+`PORT=8080 node tools/serve.mjs` changes the port. The server is rooted one level above this
+folder, so the page can reach `../2k27-myplayer-engine/` and `../2k27-myplayer-optimizer/`.
+If `npm` is available, `npm run dev` runs the same command.
+
+The server's first line should read `Serving /path/to/2k27-myplayer-planner`. If you serve only
+the GUI folder, the builder still mounts, but the optimizer panel reports that the module is
+unavailable; start `tools/serve.mjs` instead so the sibling optimizer folder is reachable.
+
+## Test
+
+```bash
+node --test test/store.test.mjs test/ui.test.mjs
+# or: npm test
+```
+
+`test/store.test.mjs` drives the store against the real engine: floor build, tether cascades,
+locks, ceilings, breaker gating, budget limits, release, badges, body clamping and reset.
+
+`test/ui.test.mjs` mounts the real panel layer against a small DOM shim
+([`test/dom-shim.mjs`](test/dom-shim.mjs)) and checks that sliders, locks, position buttons,
+breaker chips, badge filters and reset update the DOM and the store together.
+
+`test/optimizer-panel.test.mjs` mounts the optimizer panel, checks the max-total default, the
+Any-by-default axes, the blank-goal rule and the height-Any lock on weight/wingspan, verifies
+that range thumbs keep a static scale, moves the height slider and asserts the wingspan
+window follows the engine's limits, then solves a real request through the optimizer package,
+applies the build through `store.loadBuild` and checks that an impossible request shows
+diagnostics without an apply action.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  A[index.html] --> B[src/main.js]
+  B --> C[src/data-source.js]
+  C --> D[2k27-myplayer-engine/data tables]
+  B --> E[src/engine-adapter.js]
+  E --> F[2k27-myplayer-engine/index.js]
+  B --> G[createEngine]
+  B --> Q[src/optimizer-adapter.js]
+  Q --> R[2k27-myplayer-optimizer/index.js]
+  G --> H[src/state/store.js]
+  H --> I[src/state/derive.js]
+  I --> J[src/ui/app.js]
+  J --> K[OVR card]
+  J --> L[Body panel]
+  J --> M[Attribute board]
+  J --> N[Badges panel]
+  J --> O[Token strip]
+  J --> S[Optimizer panel]
+  J --> P[Status bar]
+  S --> Q
+```
+
+| Path | Role |
+|---|---|
+| [`index.html`](index.html) | static shell and mount points; loads `src/main.js` as a module |
+| [`src/main.js`](src/main.js) | loads data, creates the engine, store and optimizer, mounts the GUI |
+| [`src/engine-adapter.js`](src/engine-adapter.js) | **the only** reference to the engine folder |
+| [`src/optimizer-adapter.js`](src/optimizer-adapter.js) | **the only** reference to the optimizer folder |
+| [`src/data-source.js`](src/data-source.js) | fetches the five engine JSON tables |
+| [`src/constants.js`](src/constants.js) | UI labels, accents, breaker budget defaults |
+| [`src/format.js`](src/format.js) | height / weight / percent / signed formatting |
+| [`src/state/store.js`](src/state/store.js) | state, actions, plan-validate-commit, subscribe |
+| [`src/state/derive.js`](src/state/derive.js) | pure snapshot from a candidate state |
+| [`src/state/rungs.js`](src/state/rungs.js) | cap-breaker planning and chip states |
+| [`src/state/raise-blocked.js`](src/state/raise-blocked.js) | why the next +1 is refused |
+| [`src/ui/app.js`](src/ui/app.js) | builds panels once and dispatches render |
+| [`src/ui/attribute-board.js`](src/ui/attribute-board.js) | discipline groups and row registry |
+| [`src/ui/attribute-row.js`](src/ui/attribute-row.js) | one attribute row |
+| [`src/ui/rung-chips.js`](src/ui/rung-chips.js) | five breaker chips |
+| [`src/ui/body-panel.js`](src/ui/body-panel.js) | positions, dimensions, breaker budget |
+| [`src/ui/ovr-card.js`](src/ui/ovr-card.js) | topbar OVR and body summary |
+| [`src/ui/badges-panel.js`](src/ui/badges-panel.js) | filters and badge cards |
+| [`src/ui/token-strip.js`](src/ui/token-strip.js) | tokens and slots |
+| [`src/ui/optimizer-panel.js`](src/ui/optimizer-panel.js) | body ranges, goals, breakers, solve and apply |
+| [`src/ui/status-bar.js`](src/ui/status-bar.js) | status text and reset |
+| [`styles/app.css`](styles/app.css) | imports the split stylesheets |
+| [`tools/serve.mjs`](tools/serve.mjs) | zero-dependency dev server |
+
+Each panel follows the same contract:
+
+```js
+export function createPanel(dependencies) {
+  const el = /* build once */;
+  return { el, render(snapshot, extra) { /* patch only */ } };
+}
+```
+
+`src/ui/app.js` mounts the panels once, subscribes to the store, and calls every panel's
+`render(snapshot)` on each change. DOM is patched, never rebuilt, so dragging keeps focus.
+
+## Engine reference
+
+The engine folder path appears in exactly one file:
+
+```js
+// src/engine-adapter.js
+import { createEngine } from '../../2k27-myplayer-engine/index.js';
+export const ENGINE_ROOT_URL = new URL('../../2k27-myplayer-engine/', import.meta.url);
+```
+
+Data is fetched through `ENGINE_ROOT_URL`, so the module import and the data loader
+resolve the same engine folder.
+
+The optimizer folder path also appears in exactly one file. The optimizer receives the
+already-created engine, so the panel and the builder share one engine instance and one set
+of data:
+
+```js
+// src/optimizer-adapter.js
+import createOptimizer from '../../2k27-myplayer-optimizer/index.js';
+export function createOptimizerFor(engine) { return createOptimizer({ engine }); }
+```
+
+## State and snapshot
+
+The store owns:
+
+```js
+{
+  position,
+  body: { heightInches, weightPounds, wingspanInches },
+  ratings: number[21],        // base vector, clamped and tethered
+  rungGains: number[21][],    // frozen breaker gains
+  breakerBudget,
+  locked: boolean[21],
+}
+```
+
+Every action is plan -> validate -> commit; a rejected edit leaves the state untouched.
+`deriveFrom(candidate)` returns the render snapshot: `caps`, `ceilings`, `ratings`,
+`effectiveRatings`, `breakerPoints`, `ladders`, `rungStates`, `raiseBlocked`, `ovr`, `maxed`,
+`overBudget`, `badges`, `badgeBoard`, `tokens`, `liveSlots`, `tokenTotal`, body limits and
+position options.
+
+The renderer performs no arithmetic beyond formatting.
+
+## Engine API names
+
+The GUI calls the engine API directly, so there is no compatibility shim:
+
+| UI concern | Engine call |
+|---|---|
+| body ceilings | `getCaps` |
+| legal windows | `getBodyLimits`, `getPositionOptions` |
+| tether closure | `applyTethers` |
+| one edit | `editAttribute` |
+| OVR | `calculateOVR` |
+| ladders | `getCapBreakerLadders` |
+| badges | `getBadgeUnlocks`, `getBadgeCatalog`, `getBadgeTokenCost`, `getBadgeNextSteps` |
+| tokens / slots | `getBadgeTokens`, `allocateBadgeSlots`, `getAvailableBadgeSlots` |
+| groups | `getAttributeGroups` (`group.discipline`) |
+
+## Later passes
+
+- Move the optimizer solve into a Web Worker so very wide body ranges never block painting.
+- Add `tools/build.mjs` to inline `src/`, `styles/`, the engine modules, the optimizer modules
+  and the engine data into one `dist/index.html`.

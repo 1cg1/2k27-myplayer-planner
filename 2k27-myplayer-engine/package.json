@@ -1,0 +1,18 @@
+{
+  "name": "2k27-myplayer-engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "NBA 2K MyPLAYER builder engine: body caps, tethers, Overall Potential, badges, tokens and cap breakers.",
+  "main": "node.js",
+  "exports": {
+    ".": "./node.js",
+    "./core": "./index.js"
+  },
+  "scripts": {
+    "test": "node test/unit.test.js && node test/truth.test.js",
+    "test:unit": "node test/unit.test.js",
+    "test:truth": "node test/truth.test.js"
+  },
+  "license": "MIT"
+}

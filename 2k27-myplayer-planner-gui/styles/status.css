@@ -1,0 +1,62 @@
+/* ==========================================================================
+   Fixed status bar
+   ========================================================================== */
+
+.statusbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 10px 20px;
+  background: rgba(8, 11, 16, 0.94);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--line);
+  z-index: 20;
+}
+
+.statusbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+#status {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  min-height: 1.2em;
+}
+
+#status[data-tone="error"] { color: var(--danger); }
+#status[data-tone="success"] { color: var(--ok); }
+
+.actions { margin-left: auto; display: flex; gap: 8px; }
+
+.ghost {
+  padding: 8px 14px;
+  border-radius: 9px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  white-space: nowrap;
+  background: var(--panel-2);
+  color: var(--muted);
+}
+
+.ghost:hover {
+  color: var(--text);
+  border-color: #35455c;
+}
+
+.ghost:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 780px) {
+  .statusbar { padding: 10px 12px; }
+  .statusbar-inner { flex-wrap: wrap; gap: 8px; }
+  .actions { margin-left: 0; width: 100%; }
+  .actions button { flex: 1; }
+  #status { width: 100%; }
+}

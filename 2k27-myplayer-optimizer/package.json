@@ -1,0 +1,12 @@
+{
+  "name": "2k27-myplayer-optimizer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Reverse optimizer for the NBA 2K MyPLAYER builder engine.",
+  "scripts": {
+    "test": "node --test test",
+    "optimize": "node tools/optimize.mjs"
+  },
+  "license": "MIT"
+}
