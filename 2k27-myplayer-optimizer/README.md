@@ -237,7 +237,8 @@ The CLI runs `solveReverse` and writes the result JSON to stdout.
 ## Tests
 
 ```bash
-node --test test tests
+node --test test/contract.test.mjs test/focus.test.mjs test/request.test.mjs test/solver.test.mjs tests/reverse-solver.test.mjs
+# or: npm test
 ```
 
 * `request.test.mjs` — normalisation and validation of body ranges, goals,
