@@ -97,6 +97,12 @@ export function createEngine(data) {
     RUNG_COUNT,
     ATTRIBUTE_COUNT,
 
+    // Read-only data accessors for solvers. They expose tables the engine
+    // already owns; no rule or calculation changes.
+    getTetherRules: context.getTetherRules,
+    getArchetypeWeights: context.getArchetypeWeights,
+    getScoringData: context.getScoringData,
+
     ...bodyApi,
     ...tetherApi,
     ...editApi,

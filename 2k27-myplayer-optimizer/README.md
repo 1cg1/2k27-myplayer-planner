@@ -45,6 +45,113 @@ The result's `build` is exactly the object the planner store accepts:
 store.loadBuild(result.build);
 ```
 
+## Reverse solver (`solveReverse`)
+
+`solveReverse` answers the opposite question: given desired attributes, badges
+and a cap-breaker budget, return the **cheapest** valid 99 OVR builds. Cost is
+the total base rating `Σ ratings`, then the number of cap breakers used.
+
+```js
+const result = optimizer.solveReverse({
+  position: 'PG',
+  height: 75,
+  weight: 198,
+  wingspan: 76,
+  breakers: 7,
+  goals: [
+    { attribute: 'Three-Point Shot', mode: 'atLeast', value: 95 },
+    { attribute: 'Ball Handle', mode: 'exact', value: 95 },
+    { attribute: 'Steal', mode: 'atLeast', value: 94 },
+  ],
+  badges: [{ badgeId: 35, tier: 'gold' }],   // Glove gold: Steal >= 93
+  thresholds: [                              // pluggable takeover/animation hook
+    {
+      id: 'takeover-x',
+      kind: 'takeover',
+      requirements: [
+        { attribute: 'Three-Point Shot', minimum: 92, operatorToNext: 'AND' },
+        { attribute: 'Ball Handle', minimum: 85, operatorToNext: 'AND' },
+      ],
+    },
+  ],
+  limit: 3,
+});
+
+console.log(result.best.cost); // { baseTotal, breakersUsed }
+```
+
+### Request
+
+The body, breakers and attribute goals use the same shape as `solve`. In
+addition:
+
+| Field | Meaning |
+|---|---|
+| `badges` | `[{ badgeId, tier }]` or `[{ name, tier }]`. Badge tiers are checked on the **effective** (post-breaker) vector. |
+| `thresholds` | `[{ id, kind, requirements }]` using the same `AND`/`OR` requirement-chain shape as badges. Empty requirements are always true. |
+| `limit` | Number of distinct builds to return, `1..50` (default `5`). |
+
+### Options
+
+| Option | Default | Meaning |
+|---|---:|---|
+| `beamWidth` | `50` | Width of the beam over the constrained attributes. `0` runs the exact branch-and-bound. |
+| `maxArchetypes` | `3` | Top archetypes by maximum possible score to search. `15` searches all. |
+| `maxBodies` | `8` | Candidate bodies evaluated. |
+| `maxNodes` | `200000` | Total search-node budget. |
+| `timeBudgetMs` | `1500` | Wall-clock budget. |
+| `maxCombinations` | `64` | Cap on badge/threshold DNF combinations. |
+| `thresholdEvaluator` | `null` | Optional `(effective, context) => boolean` callback for custom takeover/animation rules. |
+
+### Result
+
+```js
+{
+  status,        // 'optimal' | 'feasible' | 'infeasible'
+  quality,       // 'exhaustive' | 'bounded'
+  builds: [{
+    build,       // loadBuild-ready { position, body, ratings, rungGains, breakerBudget }
+    effective,   // number[21] after the breaker overlay
+    ovr,         // overall, rawScore, roundedScore, isComplete, isPromoted, headroom
+    cost,        // { baseTotal, breakersUsed }
+    goals,       // per-goal base, effective, fromBreakers, met
+    badges,      // desired badge tiers with met + requirements
+    thresholds,  // desired thresholds with met
+    unlockedBadges,
+    validation,  // { isLegal, hits99, issues }
+  }],
+  best,          // builds[0] or null
+  diagnostics,   // quality, reason, suggestions, counters, elapsedMs
+}
+```
+
+### How it works
+
+1. **Seed.** The existing heuristic solver runs first and its result is
+   re-validated through the same forward-builder checks. This gives the exact
+   search a real upper bound.
+2. **Option tables.** For each body and archetype, every attribute gets a list
+   of `(baseRating, rungCount, effectiveRating)` options. The rung count is the
+   minimum needed to satisfy that attribute's effective requirement, so the
+   non-linear ladder jumps are baked in and no rung is wasted.
+3. **Badge/threshold DNF.** Each requirement chain is converted into a small
+   set of effective-rating lower-bound vectors. Badges are checked against
+   their height window and tier requirements.
+4. **Tether-aware search.** The constrained attributes are searched with
+   tether domain propagation, score bounds, a fractional-knapsack lower bound
+   on the base total, and a budget-constrained score upper bound. The
+   unconstrained board is completed by the existing tether-aware `focus` fill.
+5. **Exact verification.** Every accepted build is re-checked through
+   `applyTethers`, `calculateOVR`, `getCapBreakerLadders`, the effective
+   overlay, goals, badges, thresholds and `validateBuild`. Invalid builds are
+   never returned.
+6. **Ranking.** Builds are deduped by body + base vector and ranked by
+   `baseTotal`, then `breakersUsed`, then deterministic tie-breakers.
+
+The default beam mode is fast in the browser and reports `quality: 'bounded'`.
+Set `beamWidth: 0` and `maxArchetypes: 15` for the exhaustive branch-and-bound;
+it reports `quality: 'exhaustive'` when it finishes without hitting a budget.
+
 ## Request
 
 ```js
@@ -250,7 +357,7 @@ Progress is written to stderr; stdout is the result JSON.
 ## Tests
 
 ```bash
-node --test test
+node --test test tests
 ```
 
 * `request.test.mjs` — normalisation and validation.
@@ -261,12 +368,19 @@ node --test test
 * `contract.test.mjs` — every returned build is engine-legal, complete results
   hit 99, breaker arrays are valid, and the planner store round-trips the
   effective vector and OVR exactly.
+* `tests/reverse-solver.test.mjs` — non-linear cap-breaker financing beating the
+  greedy focus build, tether cascades, badges on the effective vector, exact and
+  at-most goals, top-K ranking, determinism, the pluggable threshold hook,
+  infeasible diagnostics, exact mode and the browser budget.
 
 ## Deliberate limitations
 
-* Badge-tier and token optimisation is not an objective yet; the fill policies
-  are rating-based.
-* The search is heuristic, not a proof of global optimality. `quality` reports
-  whether the body set was exhausted; the fill itself is greedy by design.
+* The default reverse-solver mode is a bounded-width beam over the constrained
+  attributes; it reports `quality: 'bounded'`. Set `beamWidth: 0` and
+  `maxArchetypes: 15` for the exhaustive branch-and-bound.
+* Takeovers and animations have no engine data yet. They can be supplied through
+  the declarative `thresholds` hook or a `thresholdEvaluator` callback.
+* Badge-tier and token optimisation is not an objective for the original fill
+  policies; the reverse solver supports badge-tier goals on the effective vector.
 * The GUI runs the solve synchronously (after a paint frame). A Web Worker is a
   later pass for very wide body ranges.

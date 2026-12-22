@@ -10,9 +10,10 @@
     "./core": "./index.js"
   },
   "scripts": {
-    "test": "node test/unit.test.js && node test/truth.test.js",
+    "test": "node test/unit.test.js && node test/truth.test.js && node --test tests",
     "test:unit": "node test/unit.test.js",
-    "test:truth": "node test/truth.test.js"
+    "test:truth": "node test/truth.test.js",
+    "test:accessors": "node --test tests"
   },
   "license": "MIT"
 }

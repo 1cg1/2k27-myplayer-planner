@@ -275,6 +275,25 @@ Raw five-rung step function.
 
 The gain multiplier at a rating.
 
+### Read-only data accessors
+
+These expose tables the engine already owns. They do not change any rule or
+calculation; solvers use them to build exact option tables and score bounds.
+
+#### `getTetherRules(heightInches)`
+
+Returns the tether rule array for a height. Throws `RangeError` for an unknown
+height.
+
+#### `getArchetypeWeights(heightInches)`
+
+Returns the 15 archetype weight rows (21 weights each) for a height.
+
+#### `getScoringData(heightInches)`
+
+Returns `{ weightCurves, weightedAverageOrder, calibration, archetypeWeights }`
+for a height.
+
 ### Badges
 
 #### `getBadgeUnlocks(ratings, heightInches)`

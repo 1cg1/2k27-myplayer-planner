@@ -45,6 +45,9 @@ export const getAttributeGroups = engine.getAttributeGroups;
 export const applyTethers = engine.applyTethers;
 export const propagateTetherReduction = engine.propagateTetherReduction;
 export const editAttribute = engine.editAttribute;
+export const getTetherRules = engine.getTetherRules;
+export const getArchetypeWeights = engine.getArchetypeWeights;
+export const getScoringData = engine.getScoringData;
 
 export const calculateOVR = engine.calculateOVR;
 export const raisableAttributes = engine.raisableAttributes;

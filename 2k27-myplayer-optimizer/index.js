@@ -16,6 +16,7 @@ import {
 } from './src/constants.js';
 import { normalizeRequest } from './src/request.js';
 import { enumerateBodies } from './src/bodies.js';
+import { solveReverse } from './src/reverse/solver.js';
 import {
   closeLower, deriveBounds, scoreOf,
 } from './src/bounds.js';
@@ -384,8 +385,18 @@ export function createOptimizer({ engine } = {}) {
     });
   }
 
+  function solveReverseRequest(input, options = {}) {
+    return solveReverse({
+      engine,
+      input,
+      options,
+      seedSolver: solve,
+    });
+  }
+
   return {
     solve,
+    solveReverse: solveReverseRequest,
     normalizeRequest: (input) => normalizeRequest(input, engine),
   };
 }

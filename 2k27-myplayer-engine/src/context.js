@@ -108,6 +108,39 @@ export function createContext(data) {
   }
 
   /**
+   * The 15 archetype weight rows for a height. Read-only: the optimizer uses
+   * this to compute exact cap-breaker ladders per archetype without copying
+   * the game maths.
+   */
+  function getArchetypeWeights(heightInches) {
+    const rows = archetypeWeightsByHeight[String(heightInches)];
+    if (!rows) {
+      throw new RangeError(`No archetype weights for height ${heightInches}`);
+    }
+    return rows;
+  }
+
+  /**
+   * The scoring tables for a height: weight curves, accumulation order,
+   * calibration and archetype weights. Read-only data access for solvers that
+   * need fast score bounds; the engine remains the authority on the score.
+   */
+  function getScoringData(heightInches) {
+    const archetypeWeights = archetypeWeightsByHeight[String(heightInches)];
+    const calibration = calibrationByHeight[String(heightInches)];
+    if (!archetypeWeights || !calibration) {
+      throw new RangeError(`No overall calibration for height ${heightInches}`);
+    }
+
+    return {
+      weightCurves,
+      weightedAverageOrder,
+      calibration,
+      archetypeWeights,
+    };
+  }
+
+  /**
    * Find a ceiling row for a height when the caller did not supply a body.
    * The first position that lists the height wins, using its default weight
    * and wingspan.
@@ -152,6 +185,8 @@ export function createContext(data) {
     tokenLayouts,
 
     getTetherRules,
+    getArchetypeWeights,
+    getScoringData,
     findCeilingsForHeight,
   };
 }

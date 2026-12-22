@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Reverse optimizer for the NBA 2K MyPLAYER builder engine.",
   "scripts": {
-    "test": "node --test test",
+    "test": "node --test test tests",
     "optimize": "node tools/optimize.mjs"
   },
   "license": "MIT"
