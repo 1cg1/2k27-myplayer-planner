@@ -330,7 +330,8 @@ test('solving then applying loads a complete build into the store', () => {
 
   const result = panel.solveNow();
   assert.ok(result);
-  assert.equal(result.ovr.overall, 99);
+  assert.equal(result.solver, 'reverse');
+  assert.equal(result.best.ovr.overall, 99);
   assert.equal(panel.getRequest().fill, 'focus');
 
   const head = mount(dom).find((node) => node.classList.contains('opt-result-head'));
@@ -344,7 +345,7 @@ test('solving then applying loads a complete build into the store', () => {
   assert.equal(derived.ovr.overall, 99);
   assert.equal(
     derived.rungsSpent.reduce((total, value) => total + value, 0),
-    result.breakers.used,
+    result.best.cost.breakersUsed,
   );
   assert.equal(
     mount(dom).find((node) => node.classList.contains('opt-status')).dataset.tone,
@@ -362,45 +363,48 @@ test('an impossible target shows diagnostics and hides the apply action', () => 
   });
 
   const result = panel.solveNow();
+  assert.equal(result.solver, 'reverse');
   assert.equal(result.status, 'infeasible');
-  assert.equal(result.build, null);
+  assert.equal(result.best, null);
+  assert.equal(result.builds.length, 0);
 
   const apply = mount(dom).find((node) => node.classList.contains('opt-apply'));
   assert.equal(apply.disabled, true);
 
   const diagnostics = mount(dom).find((node) => node.classList.contains('opt-diagnostics'));
-  assert.match(diagnostics.textContent, /Ball Handle/);
+  assert.match(diagnostics.textContent, /target-above-ceiling/);
   assert.equal(diagnostics.hidden, false);
 });
 
-test('a focus solve maximises the desired attributes and applies', () => {
+test('a focus solve runs the reverse solver and applies the cheapest build', () => {
   const { dom, store, panel } = setup();
   panel.setRequest({ ...EXAMPLE, fill: 'focus' });
 
   const result = panel.solveNow();
-  assert.equal(result.ovr.overall, 99);
-  assert.equal(result.policy, 'focus');
-  assert.ok(result.focus);
-  assert.ok(['independent', 'levelled'].includes(result.focus.strategy));
+  assert.equal(result.solver, 'reverse');
+  assert.ok(result.builds.length > 0);
+  assert.equal(result.best.ovr.overall, 99);
+  assert.ok(['exhaustive', 'bounded'].includes(result.quality));
+  assert.ok(result.best.cost.baseTotal > 0);
 
   // Every desired attribute reaches at least its target, and the build is a
   // legal 99 through the engine's own validation.
-  for (const goal of result.goals) {
+  for (const goal of result.best.goals) {
     assert.ok(goal.met);
-    assert.ok(goal.achieved >= goal.target);
+    assert.ok(goal.effective >= goal.target);
   }
+  const bestBuild = result.best.build;
   const check = engine.validateBuild({
-    position: result.build.position,
-    body: result.build.body,
-    attributes: result.build.ratings,
+    position: bestBuild.position,
+    body: bestBuild.body,
+    attributes: bestBuild.ratings,
     requireOverall99: true,
   });
   assert.equal(check.hits99, true);
 
-  // At least one desired attribute ran into its ceiling, and the result box
-  // reports it rather than the plain achieved value.
   const goalItems = mount(dom).findAll((node) => node.classList.contains('opt-goal-result'));
-  assert.ok(goalItems.some((node) => /ceiling/.test(node.textContent)));
+  assert.equal(goalItems.length, result.best.goals.length);
+  assert.ok(goalItems.every((node) => node.classList.contains('is-met')));
 
   const apply = mount(dom).find((node) => node.classList.contains('opt-apply'));
   assert.equal(apply.disabled, false);
@@ -408,11 +412,26 @@ test('a focus solve maximises the desired attributes and applies', () => {
   assert.equal(store.getDerived().ovr.overall, 99);
 });
 
+test('the fill selector keeps the heuristic solver available', () => {
+  const { dom, panel } = setup();
+  panel.setRequest({ ...EXAMPLE, fill: 'total' });
+
+  const result = panel.solveNow();
+  assert.equal(result.solver, undefined);
+  assert.equal(result.ovr.overall, 99);
+  assert.equal(result.policy, 'total');
+  assert.ok(result.build);
+  assert.ok(result.alternatives.length >= 0);
+
+  const head = mount(dom).find((node) => node.classList.contains('opt-result-head'));
+  assert.match(head.textContent, /99 OVR/);
+});
+
 test('an alternative can be applied to the builder', () => {
   const { dom, store, panel } = setup();
-  panel.setRequest(EXAMPLE);
+  panel.setRequest({ ...EXAMPLE, limit: 3 });
   const result = panel.solveNow();
-  assert.ok(result.alternatives.length > 0);
+  assert.ok(result.builds.length > 1);
 
   const altSelect = mount(dom).find((node) => node.classList.contains('opt-alternatives'));
   altSelect.value = '0';
@@ -420,7 +439,7 @@ test('an alternative can be applied to the builder', () => {
   assert.equal(altApply.disabled, false);
   altApply.dispatch('click');
 
-  const alternative = result.alternatives[0];
+  const alternative = result.builds[1];
   const derived = store.getDerived();
   assert.equal(derived.ovr.overall, alternative.ovr.overall);
 });

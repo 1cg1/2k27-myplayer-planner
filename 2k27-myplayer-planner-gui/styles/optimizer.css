@@ -381,6 +381,15 @@
   font-variant-numeric: tabular-nums;
 }
 
+.opt-cost-line {
+  margin: 0 0 6px;
+  font-size: 0.74rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.opt-cost-line[hidden] { display: none; }
+
 .opt-diagnostics {
   margin: 0 0 10px;
   padding: 8px 10px;
