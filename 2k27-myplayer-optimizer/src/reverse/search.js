@@ -454,8 +454,9 @@ export function runSearch({
   }
 
   /**
-   * Complete the unconstrained attributes with the existing tether-aware
-   * focus fill, then verify the whole build through the forward builder.
+   * Complete the unconstrained attributes with a tether-aware, gain-ranked
+   * saturation pass that keeps the rest of the board lean, then verify the
+   * whole build through the forward builder.
    */
   function completeAndVerify() {
     const lower = domainLower[requiredCount];
@@ -488,9 +489,7 @@ export function runSearch({
       start: closed,
       fillTop,
       hardUpper: localHardUpper,
-      policy: 'focus',
       marginal,
-      priorities: null,
     });
     if (fill.overBudget) return;
 

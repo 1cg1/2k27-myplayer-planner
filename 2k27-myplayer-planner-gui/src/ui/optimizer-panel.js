@@ -2,16 +2,12 @@
  * Optimizer panel.
  *
  * Collects a body selection (height first), desired attribute goals and the
- * earned cap breakers, runs the selected solver and offers the result to the
+ * earned cap breakers, runs the reverse solver and offers the result to the
  * builder store through `loadBuild`. The panel keeps its own draft state; it
  * does not write to the store until the user applies a build.
  *
- * The Fill selector doubles as the solver selector:
- *
- *   focus   -> optimizer.solveReverse (cheapest 99 OVR build, top K ranked by
- *              base total then breakers)
- *   total   -> optimizer.solve (heuristic max-total fill)
- *   balanced -> optimizer.solve (heuristic balanced fill)
+ * The solver returns up to 5 builds ranked by total base rating, then by the
+ * number of cap breakers used.
  *
  * Body axes are sliders. Each axis is exact by default; its Range button
  * reveals a second slider so a minimum and a maximum can be chosen. Changing
@@ -32,23 +28,6 @@ const MODE_LABEL = Object.freeze({
 });
 
 const GOAL_MODES = Object.freeze(['atLeast', 'exact', 'atMost']);
-
-const FILL_LABEL = Object.freeze({
-  focus: 'Max desired (reverse)',
-  total: 'Max total',
-  balanced: 'Balanced',
-});
-
-/** Every fill the panel can select, in menu order. */
-const FILL_VALUES = Object.freeze(['focus', 'total', 'balanced']);
-
-/** Fills that run through the reverse solver (`optimizer.solveReverse`). */
-const REVERSE_FILLS = Object.freeze(['focus']);
-
-const BREAKER_LABEL = Object.freeze({
-  useAll: 'Use all',
-  minimal: 'Minimal',
-});
 
 const REVERSE_QUALITY_LABEL = Object.freeze({
   exhaustive: 'exhaustive',
@@ -230,13 +209,6 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
     'Earned cap breakers',
   );
 
-  // Max desired is the default: it spends the 99 budget on the chosen
-  // attributes first and keeps the rest of the board as lean as the rules allow.
-  const fillSelect = selectFrom(FILL_VALUES, FILL_LABEL, 'Fill policy');
-  fillSelect.value = 'focus';
-
-  const breakerSelect = selectFrom(['useAll', 'minimal'], BREAKER_LABEL, 'Breaker policy');
-
   /* ------------------------------------------------------------ body axes */
 
   // All three axes start on Any: the solver searches every legal body.
@@ -386,8 +358,6 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
       element('div', { class: 'opt-row' }, [
         field('Position', positionSelect),
         field('Earned breakers', breakersInput),
-        field('Fill', fillSelect),
-        field('Breakers', breakerSelect),
       ]),
       element('fieldset', { class: 'opt-body' }, [
         element('legend', { text: 'Body range \u2014 set height first' }),
@@ -731,11 +701,6 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
 
   /* ---------------------------------------------------------------- request */
 
-  /** True when the Fill selector points at the reverse solver. */
-  function isReverseSelected() {
-    return REVERSE_FILLS.includes(readSelect(fillSelect, FILL_VALUES, 'focus'));
-  }
-
   function getRequest() {
     const height = axisSelection('height');
     // Weight and wingspan only make sense once a height is chosen.
@@ -748,20 +713,8 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
       weight: weight ? { minPounds: weight.min, maxPounds: weight.max } : null,
       wingspan: wingspan ? { minInches: wingspan.min, maxInches: wingspan.max } : null,
       breakers: clampInt(Number(breakersInput.value) || 0, 0, 28),
-      fill: readSelect(fillSelect, FILL_VALUES, 'focus'),
-      breakerPolicy: readSelect(breakerSelect, ['useAll', 'minimal'], 'useAll'),
       goals: readGoals(),
     };
-  }
-
-  /**
-   * The request shape shared by both solvers. The reverse solver always runs
-   * its cheapest-99 search (`fill: 'focus'` internally), so this is the
-   * panel's request without the fill policy.
-   */
-  function getSolveRequest() {
-    const { fill: _fill, ...rest } = getRequest();
-    return rest;
   }
 
   /** An explicit null means Any; an omitted key leaves the axis untouched. */
@@ -804,10 +757,6 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
     if (Number.isInteger(request.breakers)) {
       breakersInput.value = String(clampInt(request.breakers, 0, 28));
     }
-    if (FILL_VALUES.includes(request.fill)) fillSelect.value = request.fill;
-    if (['useAll', 'minimal'].includes(request.breakerPolicy)) {
-      breakerSelect.value = request.breakerPolicy;
-    }
 
     resetGoals();
     for (const goal of request.goals ?? []) applyGoal(goal);
@@ -825,12 +774,6 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
     statusEl.dataset.tone = tone;
   }
 
-  function altLabel(alternative, index) {
-    const { body } = alternative;
-    return `#${index + 1} ${formatHeight(body.heightInches)} `
-      + `${formatWeight(body.weightPounds)} \u00b7 ${alternative.ovr.overall} OVR`;
-  }
-
   /** Label for a reverse-solver top-K build, ranked by base total then breakers. */
   function reverseAltLabel(record, index) {
     const { body } = record.build;
@@ -840,7 +783,11 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
       + `\u00b7 ${record.cost.breakersUsed} bk`;
   }
 
-  function renderReverseResult(result) {
+  function renderResult() {
+    const result = state.result;
+    setHidden(resultBox, !result);
+    if (!result) return;
+
     const builds = result.builds ?? [];
     const best = result.best ?? builds[0] ?? null;
     const build = best?.build ?? null;
@@ -922,96 +869,6 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
     setDisabled(altSelect, alternatives.length === 0);
   }
 
-  function renderResult() {
-    const result = state.result;
-    setHidden(resultBox, !result);
-    if (!result) return;
-
-    if (result.solver === 'reverse' || (Array.isArray(result.builds) && !result.build)) {
-      renderReverseResult(result);
-      return;
-    }
-
-    setHidden(costLine, true);
-
-    const { build, ovr } = result;
-    const complete = result.status === 'optimal' || result.status === 'feasible';
-    const summary = build
-      ? `${build.position} ${formatHeight(build.body.heightInches)} \u00b7 `
-        + `${formatWeight(build.body.weightPounds)} \u00b7 `
-        + `${formatWingspan(build.body.wingspanInches)} span`
-      : 'No build';
-    setText(
-      resultHead,
-      build
-        ? `${ovr?.overall ?? '?'} OVR${complete ? '' : ' \u00b7 partial'} \u00b7 ${summary}`
-        : 'No complete build',
-    );
-    toggleClass(resultHead, 'is-ok', complete);
-    toggleClass(resultHead, 'is-miss', !complete);
-
-    clear(goalResults);
-    const focusGoals = new Map(
-      (result.focus?.goals ?? []).map((entry) => [entry.attribute, entry]),
-    );
-
-    for (const goal of result.goals ?? []) {
-      const focusGoal = focusGoals.get(goal.attribute);
-      const split = goal.fromBreakers > 0
-        ? `${goal.base} base + ${goal.fromBreakers} breaker${goal.fromBreakers === 1 ? '' : 's'}`
-        : `${goal.achieved}`;
-      // Under the focus policy the interesting number is how far the attribute
-      // actually got, so show the ceiling it ran into.
-      const reached = focusGoal
-        ? focusGoal.kind === 'ceiling'
-          ? `${goal.achieved} (ceiling ${focusGoal.ceiling})`
-          : focusGoal.kind === 'budget'
-            ? `${goal.achieved} of a ${focusGoal.ceiling} ceiling`
-            : `${goal.achieved} of its ${goal.target} target`
-        : `${goal.achieved} (${split})`;
-      const item = element('li', {
-        class: `opt-goal-result ${goal.met ? 'is-met' : 'is-miss'}`,
-        text: `${goal.attribute} \u00b7 ${MODE_LABEL[goal.mode]} ${goal.target} \u00b7 ${reached}`,
-      });
-      goalResults.append(item);
-    }
-
-    const total = result.breakers.used + result.breakers.remaining;
-    const strategy = result.focus?.strategy === 'levelled'
-      ? ' \u00b7 targets levelled'
-      : result.focus?.strategy === 'independent'
-        ? ' \u00b7 targets maximised'
-        : '';
-    setText(
-      breakerLine,
-      `${result.breakers.used} / ${total} cap breakers used`
-      + (result.breakers.remaining > 0
-        ? ` \u00b7 ${result.breakers.remaining} spare`
-        : '')
-      + strategy,
-    );
-
-    const messages = (result.diagnostics?.suggestions ?? []).map((entry) => entry.message);
-    setHidden(diagnostics, messages.length === 0);
-    setText(diagnostics, messages.join(' '));
-
-    setDisabled(applyButton, !build);
-
-    clear(altSelect);
-    const alternatives = result.alternatives ?? [];
-    alternatives.forEach((alternative, index) => {
-      const option = element('option', {
-        value: String(index),
-        text: altLabel(alternative, index),
-      });
-      option.value = String(index);
-      altSelect.append(option);
-    });
-    if (alternatives.length > 0) altSelect.value = '0';
-    setDisabled(altApplyButton, alternatives.length === 0);
-    setDisabled(altSelect, alternatives.length === 0);
-  }
-
   function applyBuild(build, message) {
     if (!build) return false;
     const outcome = store.loadBuild(build);
@@ -1032,17 +889,10 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
       return null;
     }
 
-    const reverse = isReverseSelected();
-    setStatus(reverse ? 'Reverse solving\u2026' : 'Solving\u2026', 'info');
+    setStatus('Solving\u2026', 'info');
     let result;
     try {
-      result = reverse
-        ? optimizer.solveReverse(getSolveRequest())
-        : optimizer.solve(getRequest(), {
-          onProgress: ({ phase, done, total }) => {
-            setText(statusEl, `${phase === 'financing' ? 'Financing' : 'Evaluating'} ${done}/${total}`);
-          },
-        });
+      result = optimizer.solveReverse(getRequest());
     } catch (error) {
       state.result = null;
       setStatus(error.message, 'error');
@@ -1050,33 +900,16 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
       return null;
     }
 
-    if (reverse) {
-      result = { ...result, solver: 'reverse' };
-      state.result = result;
-      const builds = result.builds ?? [];
-      const best = result.best ?? builds[0];
-      const complete = builds.length > 0 && Boolean(best);
-      setStatus(
-        complete
-          ? `Found ${builds.length} build${builds.length === 1 ? '' : 's'} \u00b7 best `
-            + `${best.ovr.overall} OVR, base total ${best.cost.baseTotal}, `
-            + `${best.cost.breakersUsed} breaker${best.cost.breakersUsed === 1 ? '' : 's'} used.`
-          : `No valid build could be found${result.diagnostics?.reason ? ` (${result.diagnostics.reason})` : ''}.`,
-        complete ? 'success' : 'error',
-      );
-      renderResult();
-      return result;
-    }
-
     state.result = result;
-    const complete = result.status === 'optimal' || result.status === 'feasible';
+    const builds = result.builds ?? [];
+    const best = result.best ?? builds[0];
+    const complete = builds.length > 0 && Boolean(best);
     setStatus(
       complete
-        ? `Found a ${result.ovr.overall} OVR build with ${result.breakers.used} breaker`
-          + `${result.breakers.used === 1 ? '' : 's'} used.`
-        : result.status === 'partial'
-          ? `Closest build reaches ${result.ovr?.overall ?? '?'} OVR. See the notes below.`
-          : 'No build could be completed for those targets.',
+        ? `Found ${builds.length} build${builds.length === 1 ? '' : 's'} \u00b7 best `
+          + `${best.ovr.overall} OVR, base total ${best.cost.baseTotal}, `
+          + `${best.cost.breakersUsed} breaker${best.cost.breakersUsed === 1 ? '' : 's'} used.`
+        : `No valid build could be found${result.diagnostics?.reason ? ` (${result.diagnostics.reason})` : ''}.`,
       complete ? 'success' : 'error',
     );
     renderResult();
@@ -1098,20 +931,15 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
   });
 
   applyButton.addEventListener('click', () => {
-    applyBuild(state.result?.build ?? state.result?.best?.build, 'Optimizer build applied to the builder.');
+    applyBuild(state.result?.best?.build, 'Optimizer build applied to the builder.');
   });
 
   altApplyButton.addEventListener('click', () => {
     const index = Number(altSelect.value);
-    if (state.result?.solver === 'reverse') {
-      applyBuild(
-        state.result?.builds?.[index + 1]?.build,
-        'Alternative build applied to the builder.',
-      );
-      return;
-    }
-    const alternative = state.result?.alternatives?.[index];
-    applyBuild(alternative?.build, 'Alternative build applied to the builder.');
+    applyBuild(
+      state.result?.builds?.[index + 1]?.build,
+      'Alternative build applied to the builder.',
+    );
   });
 
   applyPositionDefaults();

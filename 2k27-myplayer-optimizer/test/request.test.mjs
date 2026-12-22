@@ -67,8 +67,12 @@ test('out-of-range values are rejected', () => {
     /breakers must be an integer/,
   );
   assert.throws(
-    () => optimizer.normalizeRequest({ ...base, fill: 'cheapest' }),
-    /fill must be one of/,
+    () => optimizer.normalizeRequest({ ...base, limit: 51 }),
+    /limit must be an integer 1\.\.50/,
+  );
+  assert.throws(
+    () => optimizer.normalizeRequest({ ...base, limit: 0 }),
+    /limit must be an integer 1\.\.50/,
   );
   assert.throws(
     () => optimizer.normalizeRequest({
@@ -86,11 +90,46 @@ test('out-of-range values are rejected', () => {
   );
 });
 
+test('badges and thresholds are normalized', () => {
+  const request = optimizer.normalizeRequest({
+    ...base,
+    badges: [{ name: 'Glove', tier: 'gold' }],
+    thresholds: [{
+      id: 'takeover-x',
+      kind: 'takeover',
+      requirements: [
+        { attribute: 'Three-Point Shot', minimum: 92, operatorToNext: 'AND' },
+      ],
+    }],
+  });
+
+  assert.equal(request.badges.length, 1);
+  assert.equal(request.badges[0].name, 'Glove');
+  assert.equal(request.badges[0].tier, 'gold');
+  assert.equal(request.thresholds.length, 1);
+  assert.equal(request.thresholds[0].id, 'takeover-x');
+  assert.equal(request.thresholds[0].requirements[0].attributeIndex, 6);
+});
+
+test('unknown badges and invalid tiers are rejected', () => {
+  assert.throws(
+    () => optimizer.normalizeRequest({ ...base, badges: [{ name: 'Nope', tier: 'gold' }] }),
+    /unknown badge/,
+  );
+  assert.throws(
+    () => optimizer.normalizeRequest({ ...base, badges: [{ name: 'Glove', tier: 'mythic' }] }),
+    /tier must be one of/,
+  );
+});
+
 test('defaults are applied', () => {
   const request = optimizer.normalizeRequest(base);
-  assert.equal(request.fill, 'balanced');
-  assert.equal(request.breakerPolicy, 'useAll');
   assert.equal(request.breakers, 0);
   assert.deepEqual(request.goals, []);
   assert.equal(request.bodyPreference, 'closestToMidpoint');
+  assert.equal(request.limit, 5);
+  assert.deepEqual(request.badges, []);
+  assert.deepEqual(request.thresholds, []);
+  assert.equal(('fill' in request), false);
+  assert.equal(('breakerPolicy' in request), false);
 });

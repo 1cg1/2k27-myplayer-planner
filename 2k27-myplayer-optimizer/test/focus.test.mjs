@@ -1,10 +1,10 @@
 /**
- * The goals-first fill policy.
+ * Desired-attribute maximisation.
  *
- * Focus spends the 99 score budget on the desired attributes first and on as
- * few other attributes as the saturation rule allows. These tests pin the
- * objective, both goal strategies and the fact that a target is never lowered
- * silently.
+ * The reverse solver answers "these attributes are wanted, everything else is
+ * as lean as the 99 rule allows" and returns the cheapest valid build per
+ * body. These tests pin the desired-attribute outcome, the lean board, the
+ * top-K ranking, determinism and unreachable targets.
  */
 
 import test from 'node:test';
@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import engine from '../../2k27-myplayer-engine/node.js';
 import optimizer from '../node.js';
 
-const solve = (request) => optimizer.solve(request, { onProgress: () => {} });
+const solve = (request, options = {}) => optimizer.solveReverse(request, options);
 const sum = (values) => values.reduce((total, value) => total + value, 0);
 
 /** Three-Point Shot, Ball Handle, Steal. */
@@ -24,6 +24,7 @@ const otherSum = (ratings) => ratings.reduce(
   (total, rating, index) => total + (WANTED.includes(index) ? 0 : rating),
   0,
 );
+const atFloor = (ratings) => ratings.filter((rating) => rating === engine.RATING_MIN).length;
 
 const threeGoals = [
   { attribute: 'Three-Point Shot', mode: 'atLeast', value: 88 },
@@ -31,165 +32,128 @@ const threeGoals = [
   { attribute: 'Steal', mode: 'atLeast', value: 88 },
 ];
 
-test('focus is an accepted fill policy', () => {
-  const request = optimizer.normalizeRequest({
-    position: 'PG',
-    height: 75,
-    fill: 'focus',
-  });
-  assert.equal(request.fill, 'focus');
-  assert.equal(request.priorities, null);
-});
-
-test('focus spends the budget on the desired attributes, not the board', () => {
-  const fixed = {
+test('desired attributes are met while the rest of the board stays lean', () => {
+  const result = solve({
     position: 'PG',
     height: 77,
     weight: 225,
     wingspan: 81,
     breakers: 7,
     goals: threeGoals,
-  };
+    limit: 1,
+  });
 
-  const focus = solve({ ...fixed, fill: 'focus' });
-  const total = solve({ ...fixed, fill: 'total' });
+  assert.ok(result.builds.length > 0);
+  assert.equal(result.best.ovr.overall, 99);
+  assert.ok(result.best.goals.every((goal) => goal.met));
+  assert.ok(wantedSum(result.best.effective) >= 88 * WANTED.length);
 
-  assert.equal(focus.status, 'optimal');
-  assert.equal(total.status, 'optimal');
-  assert.equal(focus.ovr.overall, 99);
-  assert.equal(total.ovr.overall, 99);
+  // The 99 promotion forces a saturated build, so something outside the goals
+  // must carry score; the lean part is that most of the board stays at the
+  // floor and the remainder is concentrated on few attributes.
+  assert.ok(atFloor(result.best.build.ratings) > 0);
+  assert.ok(otherSum(result.best.build.ratings) > 0);
 
-  // The desired attributes get more points and the rest of the board fewer.
-  assert.ok(wantedSum(focus.build.ratings) > wantedSum(total.build.ratings));
-  assert.ok(otherSum(focus.build.ratings) < otherSum(total.build.ratings));
-
-  // The engine still sees a legal, complete build.
   const check = engine.validateBuild({
-    position: focus.build.position,
-    body: focus.build.body,
-    attributes: focus.build.ratings,
+    position: result.best.build.position,
+    body: result.best.build.body,
+    attributes: result.best.build.ratings,
     requireOverall99: true,
   });
   assert.equal(check.hits99, true, check.issues.join('; '));
 });
 
-test('focus raises each desired attribute to its ceiling when the budget allows', () => {
+test('top-K builds are ranked cheapest base total first, then breakers', () => {
   const result = solve({
-    position: 'PG',
-    height: { minInches: 75, maxInches: 77 },
-    breakers: 7,
-    fill: 'focus',
-    goals: [
-      { attribute: 'Three-Point Shot', mode: 'atLeast', value: 90 },
-      { attribute: 'Ball Handle', mode: 'atLeast', value: 90 },
-      { attribute: 'Steal', mode: 'atLeast', value: 88 },
-    ],
-  });
-
-  assert.equal(result.status, 'optimal');
-  assert.equal(result.ovr.overall, 99);
-  assert.equal(result.focus.strategy, 'independent');
-
-  for (const goal of result.goals) {
-    assert.ok(goal.met);
-    assert.ok(goal.achieved >= goal.target);
-    assert.equal(goal.achieved, goal.ceiling, `${goal.attribute} should hit its ceiling`);
-  }
-
-  assert.ok(result.focus.goals.every((goal) => goal.kind === 'ceiling'));
-});
-
-test('focus levels the desired set when the budget cannot hold every ceiling', () => {
-  const result = solve({
-    position: 'PG',
-    height: 77,
-    weight: 225,
-    wingspan: 81,
-    breakers: 7,
-    fill: 'focus',
-    goals: [
-      'Close Shot', 'Driving Layup', 'Driving Dunk', 'Mid-Range Shot',
-      'Three-Point Shot', 'Free Throw', 'Pass Accuracy',
-    ].map((attribute) => ({ attribute, mode: 'atLeast', value: 88 })),
-  });
-
-  assert.equal(result.status, 'optimal');
-  assert.equal(result.ovr.overall, 99);
-  assert.equal(result.focus.strategy, 'levelled');
-  assert.ok(result.focus.levelSteps > 0);
-  assert.ok(result.goals.every((goal) => goal.met));
-});
-
-test('the forced remainder still reaches 99 and stays lean', () => {
-  const request = {
     position: 'PG',
     height: 75,
-    wingspan: { minInches: 76, maxInches: 77 },
+    weight: 198,
+    wingspan: 76,
     breakers: 7,
     goals: [
       { attribute: 'Three-Point Shot', mode: 'atLeast', value: 95 },
       { attribute: 'Ball Handle', mode: 'exact', value: 95 },
       { attribute: 'Steal', mode: 'atLeast', value: 94 },
     ],
-  };
+    limit: 3,
+  });
 
-  const focus = solve({ ...request, fill: 'focus' });
-  const total = solve({ ...request, fill: 'total' });
-  const atFloor = (ratings) => ratings.filter((rating) => rating === engine.RATING_MIN).length;
+  assert.ok(result.builds.length > 1);
 
-  assert.equal(focus.ovr.overall, 99);
-  assert.equal(total.ovr.overall, 99);
+  const keys = new Set();
+  for (let index = 0; index < result.builds.length; index++) {
+    const record = result.builds[index];
+    const key = `${record.build.body.heightInches}/${record.build.body.weightPounds}/${record.build.body.wingspanInches}|${record.build.ratings.join(',')}`;
+    assert.equal(keys.has(key), false, 'builds must be distinct');
+    keys.add(key);
 
-  // The 99 promotion needs a saturated build, so something outside the goals
-  // must carry score. The lean part is that focus parks strictly more of the
-  // board at the floor and spends less in total outside the goals.
-  assert.ok(focus.build.ratings.some((rating) => rating > engine.RATING_MIN));
-  assert.ok(atFloor(focus.build.ratings) > atFloor(total.build.ratings));
-  assert.ok(otherSum(focus.build.ratings) < otherSum(total.build.ratings));
+    assert.equal(record.cost.baseTotal, sum(record.build.ratings));
+    assert.equal(
+      record.cost.breakersUsed,
+      record.build.rungGains.reduce((total, gains) => total + gains.length, 0),
+    );
+
+    if (index > 0) {
+      const previous = result.builds[index - 1];
+      const ordered = previous.cost.baseTotal < record.cost.baseTotal
+        || (previous.cost.baseTotal === record.cost.baseTotal
+          && previous.cost.breakersUsed <= record.cost.breakersUsed);
+      assert.equal(ordered, true, 'builds must be ranked by cost');
+    }
+  }
 });
 
-test('an unreachable target is reported, never lowered silently', () => {
+test('an unreachable goal is reported as infeasible, not lowered silently', () => {
   const result = solve({
     position: 'PG',
     height: 75,
-    breakers: 4,
-    fill: 'focus',
-    goals: [
-      { attribute: 'Three-Point Shot', mode: 'atLeast', value: 98 },
-      { attribute: 'Ball Handle', mode: 'atLeast', value: 97 },
-      { attribute: 'Steal', mode: 'atLeast', value: 95 },
-    ],
+    breakers: 28,
+    goals: [{ attribute: 'Ball Handle', mode: 'exact', value: 99 }],
+    limit: 1,
   });
 
-  assert.equal(result.status, 'partial');
-  assert.ok(result.build);
-
-  const missed = result.goals.filter((goal) => !goal.met);
-  assert.ok(missed.length > 0);
-  for (const goal of missed) {
-    assert.ok(goal.achieved < goal.target);
-    assert.equal(typeof goal.achieved, 'number');
-  }
-
-  // The diagnostics say what the budget really allows.
-  assert.ok(result.diagnostics.focus);
-  assert.ok(result.diagnostics.focus.goals.length === result.goals.length);
-  assert.ok(
-    result.diagnostics.suggestions.some((entry) => entry.kind === 'focus-maximum'),
-  );
-  assert.match(
-    result.diagnostics.suggestions.find((entry) => entry.kind === 'focus-maximum').message,
-    /reached/,
-  );
+  assert.equal(result.status, 'infeasible');
+  assert.equal(result.best, null);
+  assert.equal(result.builds.length, 0);
+  assert.equal(result.diagnostics.reason, 'target-above-ceiling');
+  assert.ok(result.diagnostics.suggestions.length > 0);
 });
 
-test('focus is deterministic and ignores goal order', () => {
+test('a goal that fits only with more breakers is infeasible with fewer', () => {
+  const goals = [
+    { attribute: 'Three-Point Shot', mode: 'atLeast', value: 98 },
+    { attribute: 'Ball Handle', mode: 'atLeast', value: 97 },
+    { attribute: 'Steal', mode: 'atLeast', value: 95 },
+  ];
+
+  const withFive = solve({
+    position: 'PG',
+    height: 75,
+    breakers: 5,
+    goals,
+    limit: 1,
+  });
+  assert.ok(withFive.builds.length > 0);
+  assert.equal(withFive.best.ovr.overall, 99);
+
+  const withZero = solve({
+    position: 'PG',
+    height: 75,
+    breakers: 0,
+    goals,
+    limit: 1,
+  });
+  assert.equal(withZero.builds.length, 0);
+  assert.equal(withZero.status, 'infeasible');
+});
+
+test('the solver is deterministic and ignores goal order', () => {
   const base = {
     position: 'PG',
     height: { minInches: 75, maxInches: 77 },
     breakers: 7,
-    fill: 'focus',
     goals: threeGoals,
+    limit: 2,
   };
 
   const first = solve(base);
@@ -197,8 +161,7 @@ test('focus is deterministic and ignores goal order', () => {
   const reordered = solve({ ...base, goals: threeGoals.slice().reverse() });
   const reorderedTwice = solve({ ...base, goals: threeGoals.slice().reverse() });
 
-  assert.deepEqual(first.build, second.build);
-  assert.deepEqual(first.build, reordered.build);
-  assert.deepEqual(reordered.build, reorderedTwice.build);
-  assert.ok(sum(first.build.ratings) > 0);
+  assert.deepEqual(first.builds, second.builds);
+  assert.deepEqual(first.builds, reordered.builds);
+  assert.deepEqual(reordered.builds, reorderedTwice.builds);
 });

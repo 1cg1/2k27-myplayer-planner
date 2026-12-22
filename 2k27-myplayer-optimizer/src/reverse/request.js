@@ -127,11 +127,7 @@ export function normalizeReverseRequest(input, engine) {
     throw new TypeError('Reverse optimizer request must be an object');
   }
 
-  const base = normalizeRequest({
-    ...input,
-    fill: 'focus',
-    priorities: null,
-  }, engine);
+  const base = normalizeRequest(input, engine);
 
   const limit = input.limit ?? 5;
   if (!isInteger(limit) || limit < 1 || limit > 50) {

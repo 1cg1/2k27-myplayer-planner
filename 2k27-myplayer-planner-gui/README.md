@@ -19,22 +19,19 @@ Everything the GUI imports comes from `src/`, `styles/` and the engine folder.
 - Badge panel with discipline filters, unlocked-only toggle, tier pips, height locks and
   per-requirement met / missed rows.
 - Status line for accepted cascades and rejected edits, and a reset button.
-- Optimizer panel: position, earned cap breakers, **Max desired (reverse) by default** (max
-  total and balanced are still selectable), and height / weight / wingspan sliders with an
-  **Any / Exact / Range** toggle per axis. The **Fill** selector doubles as the solver
-  selector: **Max desired (reverse)** runs the reverse solver (`optimizer.solveReverse`),
-  returning up to 5 builds ranked by base total then cap breakers used; **Max total** and
-  **Balanced** run the heuristic solver (`optimizer.solve`). All three axes start on **Any**,
-  which sends `null` so the solver searches every legal height, weight and span. **Exact**
-  shows one slider; **Range** reveals a second for a minimum and maximum, and the two tracks
-  keep a fixed scale so dragging one thumb never rescales or moves the other. Height is set
-  first: weight and wingspan stay on Any until a height is chosen, then their legal windows
-  are re-derived from the selected height (or height range). All 21 attributes are listed in
-  two columns with `at least` / `exactly` / `at most` and a value box; a **blank value box
-  means the attribute is not a goal**. Reverse results show the best build's cost (base total,
-  breakers used), search quality, and every other top-K build as an alternative; heuristic
-  results keep the focus-fill ceiling readout. Both paths offer alternatives and one-click
-  apply through `store.loadBuild`.
+- Optimizer panel: position, earned cap breakers, and height / weight / wingspan sliders with
+  an **Any / Exact / Range** toggle per axis. It is wired to the single reverse solver
+  (`optimizer.solveReverse`) and has no solver or fill selector: each solve returns up to 5
+  builds ranked by base total then cap breakers used. All three axes start on **Any**, which
+  sends `null` so the solver searches every legal height, weight and span. **Exact** shows one
+  slider; **Range** reveals a second for a minimum and maximum, and the two tracks keep a
+  fixed scale so dragging one thumb never rescales or moves the other. Height is set first:
+  weight and wingspan stay on Any until a height is chosen, then their legal windows are
+  re-derived from the selected height (or height range). All 21 attributes are listed in two
+  columns with `at least` / `exactly` / `at most` and a value box; a **blank value box means
+  the attribute is not a goal**. Results show the best build's cost (base total, breakers
+  used), search quality, the goal breakdown, and every other top-K build as an alternative,
+  with one-click apply through `store.loadBuild`.
 - A top-bar **Optimizer** button expands and scrolls to the collapsible optimizer panel. The
   panel starts collapsed; click its summary row or the top-bar button to expand it.
 
@@ -85,13 +82,13 @@ locks, ceilings, breaker gating, budget limits, release, badges, body clamping a
 ([`test/dom-shim.mjs`](test/dom-shim.mjs)) and checks that sliders, locks, position buttons,
 breaker chips, badge filters and reset update the DOM and the store together.
 
-`test/optimizer-panel.test.mjs` mounts the optimizer panel, checks the max-desired default,
-the Any-by-default axes, the blank-goal rule and the height-Any lock on weight/wingspan,
-verifies that range thumbs keep a static scale, moves the height slider and asserts the
-wingspan window follows the engine's limits, then solves a real request through the reverse
-solver (`solveReverse`), verifies that the heuristic solver is still reachable via the Fill
-selector, applies a build through `store.loadBuild`, applies a top-K alternative, and checks
-that an impossible request shows diagnostics without an apply action.
+`test/optimizer-panel.test.mjs` mounts the optimizer panel, checks that the form has no fill
+or breaker-policy selectors, the Any-by-default axes, the blank-goal rule and the height-Any
+lock on weight/wingspan, verifies that range thumbs keep a static scale, moves the height
+slider and asserts the wingspan window follows the engine's limits, then solves a real
+request through the reverse solver (`solveReverse`), applies the cheapest build through
+`store.loadBuild`, applies a top-K alternative, and checks that an impossible request shows
+diagnostics without an apply action.
 
 ## Architecture
 

@@ -1,9 +1,9 @@
 /**
  * Reverse solver orchestration.
  *
- *   normalize -> seed with the heuristic solver -> enumerate bodies
- *   -> badge/threshold combinations -> per-archetype option tables
- *   -> tether-aware branch-and-bound -> exact leaf verification -> top K
+ *   normalize -> enumerate bodies -> badge/threshold combinations
+ *   -> per-archetype option tables -> tether-aware branch-and-bound
+ *   -> exact leaf verification -> top K
  */
 
 import { enumerateBodies } from '../bodies.js';
@@ -20,7 +20,6 @@ import {
 import {
   compareRecords,
   createTopK,
-  evaluateBuildRecord,
   propagateDomains,
   runSearch,
 } from './search.js';
@@ -41,14 +40,12 @@ function normalizePositiveInt(value, fallback, min, max) {
  *   engine: object,
  *   input: object,
  *   options?: object,
- *   seedSolver?: Function|null,
  * }} params
  */
 export function solveReverse({
   engine,
   input,
   options = {},
-  seedSolver = null,
 }) {
   const started = now();
   const request = normalizeReverseRequest(input, engine);
@@ -57,7 +54,7 @@ export function solveReverse({
   const maxBodies = normalizePositiveInt(options.maxBodies, 8, 1, 200);
   const maxCombinations = normalizePositiveInt(options.maxCombinations, 64, 1, 1024);
   const beamWidth = normalizePositiveInt(options.beamWidth, 50, 0, 100000);
-  const maxArchetypes = normalizePositiveInt(options.maxArchetypes, 3, 1, 15);
+  const maxArchetypes = normalizePositiveInt(options.maxArchetypes, 15, 1, 15);
   const thresholdEvaluator = typeof options.thresholdEvaluator === 'function'
     ? options.thresholdEvaluator
     : null;
@@ -73,43 +70,6 @@ export function solveReverse({
     combinations: 0,
     bounded: false,
   };
-
-  // Seed with the existing heuristic solver so the exact search starts with a
-  // real upper bound. The seed is re-validated through the same forward-builder
-  // checks as every other candidate.
-  if (typeof seedSolver === 'function') {
-    try {
-      const seedResult = seedSolver({
-        position: request.position,
-        height: request.height,
-        weight: request.weight,
-        wingspan: request.wingspan,
-        breakers: request.breakers,
-        goals: request.goals,
-        fill: 'focus',
-        breakerPolicy: 'useAll',
-        bodyPreference: request.bodyPreference,
-      }, {
-        maxBodies: Math.min(maxBodies, 16),
-        onProgress: () => {},
-      });
-
-      if (seedResult?.build) {
-        const counts = seedResult.build.rungGains.map((gains) => gains.length);
-        const record = evaluateBuildRecord({
-          engine,
-          request,
-          body: seedResult.build.body,
-          base: seedResult.build.ratings,
-          counts,
-          thresholdEvaluator,
-        });
-        if (record) topK.insert(record);
-      }
-    } catch {
-      // A seed failure must never stop the exact search.
-    }
-  }
 
   const { candidates, stats: bodyStats } = enumerateBodies({
     engine,

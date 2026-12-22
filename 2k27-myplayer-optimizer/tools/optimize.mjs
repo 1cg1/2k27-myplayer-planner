@@ -1,5 +1,5 @@
 /**
- * CLI: read a JSON request from a file or stdin, print the solved build.
+ * CLI: read a JSON request from a file or stdin, print the reverse-solved builds.
  *
  *   node tools/optimize.mjs request.json
  *   cat request.json | node tools/optimize.mjs
@@ -18,11 +18,7 @@ function readInput() {
 
 function main() {
   const input = JSON.parse(readInput());
-  const result = optimizer.solve(input, {
-    onProgress({ phase, done, total }) {
-      process.stderr.write(`${phase} ${done}/${total}\n`);
-    },
-  });
+  const result = optimizer.solveReverse(input);
 
   process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
 }

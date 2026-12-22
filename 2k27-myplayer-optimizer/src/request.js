@@ -1,15 +1,13 @@
 /**
- * Request normalisation and validation.
+ * Base request normalisation and validation.
  *
  * The public request is friendly: ranges may be numbers or objects, goals may
  * name attributes, positions and modes are checked against the engine. The
- * normalised request is the shape the solver consumes.
+ * normalised request is the shape the reverse solver consumes.
  */
 
 import {
   BODY_PREFERENCES,
-  BREAKER_POLICIES,
-  FILL_POLICIES,
   GOAL_MODES,
   MAX_BREAKER_BUDGET,
 } from './constants.js';
@@ -47,35 +45,6 @@ function toGoalValue(value, attribute) {
     fail(`${attribute} goal must be between 25 and 99 (got ${value})`);
   }
   return value;
-}
-
-function toPriorities(priorities, engine) {
-  if (priorities === null || priorities === undefined) return null;
-  if (typeof priorities !== 'object') fail('priorities must be an object');
-
-  const weights = engine.ATTRIBUTES.map(() => 1);
-
-  for (const [key, rawWeight] of Object.entries(priorities)) {
-    if (!Number.isFinite(rawWeight) || rawWeight <= 0) {
-      fail(`priority for ${key} must be a positive number`);
-    }
-
-    if (Object.hasOwn(engine.ATTRIBUTE_INDEX, key)) {
-      weights[engine.ATTRIBUTE_INDEX[key]] = rawWeight;
-      continue;
-    }
-
-    if (engine.DISCIPLINES.includes(key)) {
-      engine.ATTRIBUTES.forEach((name, index) => {
-        if (engine.ATTRIBUTE_DISCIPLINE[index] === key) weights[index] = rawWeight;
-      });
-      continue;
-    }
-
-    fail(`unknown priority target ${key}`);
-  }
-
-  return weights;
 }
 
 /**
@@ -119,16 +88,6 @@ export function normalizeRequest(input, engine) {
     fail(`breakers must be an integer 0..${MAX_BREAKER_BUDGET}`);
   }
 
-  const fill = input.fill ?? 'balanced';
-  if (!FILL_POLICIES.includes(fill)) {
-    fail(`fill must be one of ${FILL_POLICIES.join(', ')}`);
-  }
-
-  const breakerPolicy = input.breakerPolicy ?? 'useAll';
-  if (!BREAKER_POLICIES.includes(breakerPolicy)) {
-    fail(`breakerPolicy must be one of ${BREAKER_POLICIES.join(', ')}`);
-  }
-
   const bodyPreference = input.bodyPreference ?? 'closestToMidpoint';
   if (!BODY_PREFERENCES.includes(bodyPreference)) {
     fail(`bodyPreference must be one of ${BODY_PREFERENCES.join(', ')}`);
@@ -166,13 +125,6 @@ export function normalizeRequest(input, engine) {
   // Canonical goal order keeps tie-breaks independent of the request order.
   goals.sort((left, right) => left.index - right.index);
 
-  const priorities = toPriorities(input.priorities, engine);
-  if (fill === 'priorities' && !priorities) {
-    fail('the priorities fill policy needs a priorities object');
-  }
-
-  const allowGoalOvershoot = Boolean(input.allowGoalOvershoot);
-
   return {
     position,
     height,
@@ -180,11 +132,7 @@ export function normalizeRequest(input, engine) {
     wingspan,
     breakers,
     goals,
-    fill,
-    priorities,
-    breakerPolicy,
     bodyPreference,
-    allowGoalOvershoot,
   };
 }
 

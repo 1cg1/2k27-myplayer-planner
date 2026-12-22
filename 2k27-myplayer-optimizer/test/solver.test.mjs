@@ -1,15 +1,17 @@
+/**
+ * Reverse solver behaviour.
+ *
+ * The public API exposes one solver. These tests cover body ranges, goal
+ * modes, tether cascades, partial/infeasible outcomes and the search options.
+ */
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import engine from '../../2k27-myplayer-engine/node.js';
 import optimizer from '../node.js';
 
-const sum = (values) => values.reduce((total, value) => total + value, 0);
-
-const solve = (request, options = {}) => optimizer.solve(request, {
-  onProgress: () => {},
-  ...options,
-});
+const solve = (request, options = {}) => optimizer.solveReverse(request, options);
 
 const example = {
   position: 'PG',
@@ -20,167 +22,104 @@ const example = {
     { attribute: 'Ball Handle', mode: 'exact', value: 95 },
     { attribute: 'Steal', mode: 'atLeast', value: 94 },
   ],
+  limit: 1,
 };
+
+test('the optimizer exposes only the reverse solver', () => {
+  assert.equal(typeof optimizer.solveReverse, 'function');
+  assert.equal(typeof optimizer.normalizeRequest, 'function');
+  assert.equal(('solve' in optimizer), false);
+});
 
 test('the example request reaches 99 with every goal met', () => {
   const result = solve(example);
 
   assert.ok(['optimal', 'feasible'].includes(result.status));
-  assert.equal(result.ovr.overall, 99);
-  assert.equal(result.build.body.heightInches, 75);
-  assert.equal(result.goals.length, 3);
-  assert.ok(result.goals.every((goal) => goal.met));
-  assert.ok(result.breakers.used <= 7);
+  assert.equal(result.best.ovr.overall, 99);
+  assert.equal(result.best.build.body.heightInches, 75);
+  assert.equal(result.best.goals.length, 3);
+  assert.ok(result.best.goals.every((goal) => goal.met));
+  assert.ok(result.best.cost.breakersUsed <= 7);
+  assert.ok(result.best.validation.isLegal);
+  assert.ok(result.best.validation.hits99);
 
   const caps = engine.getCaps(
-    result.build.position,
-    result.build.body.heightInches,
-    result.build.body.weightPounds,
-    result.build.body.wingspanInches,
+    result.best.build.position,
+    result.best.build.body.heightInches,
+    result.best.build.body.weightPounds,
+    result.best.build.body.wingspanInches,
   );
   assert.equal(caps.legal, true);
   assert.ok(caps.ceilings[6] >= 95);
   assert.ok(caps.ceilings[13] >= 94);
 });
 
-test('exact goals land exactly and at-most goals are respected', () => {
+test('exact goals land exactly', () => {
   const exact = solve({
     position: 'PG',
     height: 75,
-    breakers: 0,
-    goals: [{ attribute: 'Three-Point Shot', mode: 'exact', value: 85 }],
+    weight: 198,
+    wingspan: 76,
+    breakers: 7,
+    goals: [{ attribute: 'Three-Point Shot', mode: 'exact', value: 90 }],
+    limit: 1,
   });
-  assert.equal(exact.status, 'optimal');
-  assert.equal(exact.goals[0].achieved, 85);
 
+  assert.ok(exact.builds.length > 0);
+  assert.equal(exact.best.effective[6], 90);
+});
+
+test('an at-most goal is respected in both base and effective vectors', () => {
   const capped = solve({
     position: 'PG',
     height: 75,
-    breakers: 3,
+    weight: 198,
+    wingspan: 76,
+    breakers: 7,
     goals: [
       { attribute: 'Three-Point Shot', mode: 'atLeast', value: 90 },
       { attribute: 'Standing Dunk', mode: 'atMost', value: 30 },
     ],
+    limit: 1,
   });
-  assert.equal(capped.status, 'optimal');
-  assert.ok(capped.goals.every((goal) => goal.met));
-  assert.ok(capped.effective[3] <= 30);
+
+  assert.ok(capped.builds.length > 0);
+  assert.ok(capped.best.build.ratings[3] <= 30);
+  assert.equal(capped.best.build.rungGains[3].length, 0);
+  assert.ok(capped.best.effective[3] <= 30);
+  assert.ok(capped.best.goals.every((goal) => goal.met));
 });
 
-test('an at-most target above every ceiling is trivially satisfied', () => {
+test('an at-most goal leaves the tether rules legal', () => {
   const result = solve({
     position: 'PG',
     height: 75,
-    breakers: 0,
-    goals: [{ attribute: 'Standing Dunk', mode: 'atMost', value: 70 }],
-  });
-
-  assert.equal(result.status, 'optimal');
-  assert.equal(result.ovr.overall, 99);
-  assert.ok(result.effective[3] <= 70);
-});
-
-test('a tether that forces an at-most attribute is reported', () => {
-  const result = solve({
-    position: 'PG',
-    height: 75,
-    breakers: 5,
+    weight: 198,
+    wingspan: 76,
+    breakers: 7,
     goals: [
-      { attribute: 'Three-Point Shot', mode: 'atLeast', value: 95 },
+      { attribute: 'Three-Point Shot', mode: 'atLeast', value: 90 },
       { attribute: 'Mid-Range Shot', mode: 'atMost', value: 40 },
     ],
+    limit: 1,
   });
 
-  assert.equal(result.status, 'infeasible');
-  assert.equal(result.diagnostics.reason, 'tether-conflict');
-  assert.equal(result.build, null);
-  assert.match(result.diagnostics.suggestions[0].message, /forced to/);
-});
-
-test('a target above every ceiling is reported before searching', () => {
-  const result = solve({
-    position: 'PG',
-    height: 75,
-    breakers: 28,
-    goals: [{ attribute: 'Ball Handle', mode: 'exact', value: 99 }],
-  });
-
-  assert.equal(result.status, 'infeasible');
-  assert.equal(result.diagnostics.reason, 'target-above-ceiling');
-  assert.match(result.diagnostics.suggestions[0].message, /97 or less/);
-});
-
-test('breaker count decides between a partial and a complete build', () => {
-  const goals = [
-    { attribute: 'Three-Point Shot', mode: 'atLeast', value: 98 },
-    { attribute: 'Ball Handle', mode: 'atLeast', value: 97 },
-    { attribute: 'Steal', mode: 'atLeast', value: 95 },
-  ];
-
-  const none = solve({ position: 'PG', height: 75, breakers: 0, goals });
-  const four = solve({ position: 'PG', height: 75, breakers: 4, goals });
-  const five = solve({ position: 'PG', height: 75, breakers: 5, goals });
-
-  assert.equal(none.status, 'partial');
-  assert.equal(none.ovr.overall, 98);
-  assert.ok(none.build);
-  assert.ok(none.goals.some((goal) => !goal.met));
-
-  assert.equal(four.status, 'partial');
-  assert.equal(four.ovr.overall, 98);
-  // Breakers are post-99 only: a 98 build cannot apply them, so the base is
-  // reported and at least one goal is genuinely short.
-  assert.equal(four.breakers.used, 0);
-  assert.ok(four.goals.some((goal) => !goal.met));
-
-  assert.equal(five.status, 'optimal');
-  assert.equal(five.ovr.overall, 99);
-  assert.equal(five.breakers.used, 5);
-});
-
-test('max-total volume is at least the balanced volume on one body', () => {
-  const fixed = {
-    position: 'PG',
-    height: 75,
-    weight: 225,
-    wingspan: 77,
-    breakers: 7,
-    goals: [
-      { attribute: 'Three-Point Shot', mode: 'atLeast', value: 95 },
-      { attribute: 'Ball Handle', mode: 'exact', value: 95 },
-      { attribute: 'Steal', mode: 'atLeast', value: 94 },
-    ],
-  };
-
-  const balanced = solve({ ...fixed, fill: 'balanced' });
-  const total = solve({ ...fixed, fill: 'total' });
-
-  assert.equal(balanced.ovr.overall, 99);
-  assert.equal(total.ovr.overall, 99);
-  assert.ok(sum(total.effective) >= sum(balanced.effective));
-  assert.notDeepEqual(total.effective, balanced.effective);
-});
-
-test('the minimal breaker policy spends no more than use-all', () => {
-  const fixed = {
-    position: 'PG',
-    height: 75,
-    weight: 225,
-    wingspan: 77,
-    breakers: 7,
-    goals: [
-      { attribute: 'Three-Point Shot', mode: 'atLeast', value: 95 },
-      { attribute: 'Ball Handle', mode: 'exact', value: 95 },
-      { attribute: 'Steal', mode: 'atLeast', value: 94 },
-    ],
-  };
-
-  const useAll = solve({ ...fixed, breakerPolicy: 'useAll' });
-  const minimal = solve({ ...fixed, breakerPolicy: 'minimal' });
-
-  assert.equal(useAll.ovr.overall, 99);
-  assert.equal(minimal.ovr.overall, 99);
-  assert.ok(minimal.breakers.used <= useAll.breakers.used);
+  if (result.builds.length > 0) {
+    const base = result.best.build.ratings;
+    const caps = engine.getCaps(
+      result.best.build.position,
+      result.best.build.body.heightInches,
+      result.best.build.body.weightPounds,
+      result.best.build.body.wingspanInches,
+    );
+    const tether = engine.applyTethers(base, {
+      heightInches: result.best.build.body.heightInches,
+      ceilings: caps.ceilings,
+    });
+    assert.deepEqual(tether.attributes, base);
+  } else {
+    assert.equal(result.diagnostics.reason, 'tether-conflict');
+  }
 });
 
 test('ranges choose a legal body inside the requested window', () => {
@@ -194,34 +133,64 @@ test('ranges choose a legal body inside the requested window', () => {
       { attribute: 'Three-Point Shot', mode: 'atLeast', value: 90 },
       { attribute: 'Ball Handle', mode: 'atLeast', value: 85 },
     ],
+    limit: 1,
   });
 
   assert.ok(['optimal', 'feasible'].includes(result.status));
-  const { heightInches, weightPounds, wingspanInches } = result.build.body;
+  const { heightInches, weightPounds, wingspanInches } = result.best.build.body;
   assert.ok(heightInches >= 77 && heightInches <= 79);
   assert.ok(weightPounds >= 200 && weightPounds <= 210);
   assert.ok(wingspanInches >= 80 && wingspanInches <= 82);
 
   const caps = engine.getCaps(
-    result.build.position, heightInches, weightPounds, wingspanInches,
+    result.best.build.position, heightInches, weightPounds, wingspanInches,
   );
   assert.equal(caps.legal, true);
 });
 
-test('identical requests and reordered goals produce identical builds', () => {
-  const first = solve(example);
-  const second = solve(example);
-  const reordered = solve({ ...example, goals: [...example.goals].reverse() });
+test('infeasible requests return diagnostics and no builds', () => {
+  const aboveCeiling = solve({
+    position: 'PG',
+    height: 75,
+    breakers: 28,
+    goals: [{ attribute: 'Ball Handle', mode: 'exact', value: 99 }],
+  });
 
-  assert.deepEqual(first.build, second.build);
-  assert.deepEqual(first.goals, second.goals);
-  assert.deepEqual(first.build, reordered.build);
+  assert.equal(aboveCeiling.status, 'infeasible');
+  assert.equal(aboveCeiling.builds.length, 0);
+  assert.equal(aboveCeiling.best, null);
+  assert.equal(aboveCeiling.diagnostics.reason, 'target-above-ceiling');
+  assert.ok(aboveCeiling.diagnostics.suggestions.length > 0);
 });
 
-test('abort stops the search and still returns a bounded result', () => {
-  const result = solve(example, { shouldAbort: () => true });
+test('a search-budget failure is reported as bounded and not exhaustive', () => {
+  const result = solve({
+    position: 'PG',
+    height: 75,
+    weight: 198,
+    wingspan: 76,
+    breakers: 7,
+    goals: [{ attribute: 'Three-Point Shot', mode: 'exact', value: 90 }],
+    limit: 1,
+  }, { maxArchetypes: 1 });
+
   assert.equal(result.quality, 'bounded');
-  assert.ok(['partial', 'infeasible'].includes(result.status));
+  if (result.builds.length === 0) {
+    assert.equal(result.diagnostics.reason, 'search-budget');
+  }
+});
+
+test('identical requests and reordered goals produce identical builds', () => {
+  const first = solve({ ...example, limit: 3 });
+  const second = solve({ ...example, limit: 3 });
+  const reordered = solve({
+    ...example,
+    limit: 3,
+    goals: [...example.goals].reverse(),
+  });
+
+  assert.deepEqual(first.builds, second.builds);
+  assert.deepEqual(first.builds, reordered.builds);
 });
 
 test('maxBodies bounds the search and is reported', () => {
@@ -230,9 +199,19 @@ test('maxBodies bounds the search and is reported', () => {
     height: { minInches: 75, maxInches: 79 },
     breakers: 4,
     goals: [{ attribute: 'Three-Point Shot', mode: 'atLeast', value: 85 }],
+    limit: 1,
   }, { maxBodies: 3 });
 
   assert.equal(result.quality, 'bounded');
+  assert.ok(result.diagnostics.counters.bodiesEnumerated > 3);
   assert.ok(result.diagnostics.counters.bodiesCandidate > 3);
-  assert.ok(result.diagnostics.counters.bodiesEvaluated <= 3 + 8);
+});
+
+test('an explicit maxNodes budget bounds the work', () => {
+  const result = solve(example, { maxNodes: 20, beamWidth: 5 });
+  // The budget is checked between beam levels, so one level of up to
+  // `beamWidth` states may finish before the search stops.
+  assert.ok(result.diagnostics.counters.nodes <= 20 + 5);
+  assert.equal(result.quality, 'bounded');
+  assert.ok(['optimal', 'feasible', 'infeasible'].includes(result.status));
 });

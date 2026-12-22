@@ -128,37 +128,18 @@ test('the form round-trips a request', () => {
   assert.deepEqual(goalMap(request.goals), goalMap(EXAMPLE.goals));
 });
 
-test('the fill policy defaults to max desired', () => {
-  const { panel } = setup();
-  assert.equal(panel.getRequest().fill, 'focus');
-
-  panel.setRequest(EXAMPLE);
-  assert.equal(panel.getRequest().fill, 'focus');
-
-  panel.setRequest({ ...EXAMPLE, fill: 'balanced' });
-  assert.equal(panel.getRequest().fill, 'balanced');
-});
-
-test('the fill menu offers max desired, max total and balanced', () => {
+test('the panel has a single reverse-solver form without fill or breaker policy', () => {
   const { dom, panel } = setup();
-  const select = mount(dom).find((node) => (
-    node.tagName === 'SELECT' && node.getAttribute('aria-label') === 'Fill policy'
-  ));
-  assert.ok(select);
+  const selectors = mount(dom).findAll((node) => node.tagName === 'SELECT')
+    .map((node) => node.getAttribute('aria-label'));
+  assert.equal(selectors.includes('Fill policy'), false);
+  assert.equal(selectors.includes('Breaker policy'), false);
 
-  const values = select.findAll((node) => node.tagName === 'OPTION')
-    .map((option) => option.value);
-  assert.deepEqual(values, ['focus', 'total', 'balanced']);
-  assert.equal(select.value, 'focus');
-
-  select.value = 'total';
-  assert.equal(panel.getRequest().fill, 'total');
-
-  select.value = 'balanced';
-  assert.equal(panel.getRequest().fill, 'balanced');
-
-  select.value = 'focus';
-  assert.equal(panel.getRequest().fill, 'focus');
+  const request = panel.getRequest();
+  assert.equal(('fill' in request), false);
+  assert.equal(('breakerPolicy' in request), false);
+  assert.equal(request.position, 'PG');
+  assert.ok(Array.isArray(request.goals));
 });
 
 test('a blank goal value is skipped and clearing a value removes the goal', () => {
@@ -330,9 +311,8 @@ test('solving then applying loads a complete build into the store', () => {
 
   const result = panel.solveNow();
   assert.ok(result);
-  assert.equal(result.solver, 'reverse');
   assert.equal(result.best.ovr.overall, 99);
-  assert.equal(panel.getRequest().fill, 'focus');
+  assert.equal(('solver' in result), false);
 
   const head = mount(dom).find((node) => node.classList.contains('opt-result-head'));
   assert.match(head.textContent, /99 OVR/);
@@ -363,7 +343,6 @@ test('an impossible target shows diagnostics and hides the apply action', () => 
   });
 
   const result = panel.solveNow();
-  assert.equal(result.solver, 'reverse');
   assert.equal(result.status, 'infeasible');
   assert.equal(result.best, null);
   assert.equal(result.builds.length, 0);
@@ -376,12 +355,11 @@ test('an impossible target shows diagnostics and hides the apply action', () => 
   assert.equal(diagnostics.hidden, false);
 });
 
-test('a focus solve runs the reverse solver and applies the cheapest build', () => {
+test('a solve returns the cheapest build and applies it', () => {
   const { dom, store, panel } = setup();
-  panel.setRequest({ ...EXAMPLE, fill: 'focus' });
+  panel.setRequest(EXAMPLE);
 
   const result = panel.solveNow();
-  assert.equal(result.solver, 'reverse');
   assert.ok(result.builds.length > 0);
   assert.equal(result.best.ovr.overall, 99);
   assert.ok(['exhaustive', 'bounded'].includes(result.quality));
@@ -406,25 +384,14 @@ test('a focus solve runs the reverse solver and applies the cheapest build', () 
   assert.equal(goalItems.length, result.best.goals.length);
   assert.ok(goalItems.every((node) => node.classList.contains('is-met')));
 
+  const costLine = mount(dom).find((node) => node.classList.contains('opt-cost-line'));
+  assert.equal(costLine.hidden, false);
+  assert.match(costLine.textContent, /base total/);
+
   const apply = mount(dom).find((node) => node.classList.contains('opt-apply'));
   assert.equal(apply.disabled, false);
   apply.dispatch('click');
   assert.equal(store.getDerived().ovr.overall, 99);
-});
-
-test('the fill selector keeps the heuristic solver available', () => {
-  const { dom, panel } = setup();
-  panel.setRequest({ ...EXAMPLE, fill: 'total' });
-
-  const result = panel.solveNow();
-  assert.equal(result.solver, undefined);
-  assert.equal(result.ovr.overall, 99);
-  assert.equal(result.policy, 'total');
-  assert.ok(result.build);
-  assert.ok(result.alternatives.length >= 0);
-
-  const head = mount(dom).find((node) => node.classList.contains('opt-result-head'));
-  assert.match(head.textContent, /99 OVR/);
 });
 
 test('an alternative can be applied to the builder', () => {
