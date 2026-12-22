@@ -1,0 +1,20 @@
+{
+  "name": "2k27-myplayer-planner",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "NBA 2K MyPLAYER build planner: rules engine, reverse optimizer and static web GUI.",
+  "scripts": {
+    "dev": "node 2k27-myplayer-planner-gui/tools/serve.mjs",
+    "test": "npm run test:engine && npm run test:optimizer && npm run test:gui && npm run test:packaging",
+    "test:engine": "npm --prefix 2k27-myplayer-engine test",
+    "test:optimizer": "npm --prefix 2k27-myplayer-optimizer test",
+    "test:gui": "npm --prefix 2k27-myplayer-planner-gui test",
+    "test:packaging": "node --test tests/package.test.mjs",
+    "package": "node tools/package.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

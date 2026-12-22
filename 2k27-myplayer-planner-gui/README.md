@@ -46,19 +46,30 @@ Everything the GUI imports comes from `src/`, `styles/` and the engine folder.
 - Share codes and JSON export.
 - A Web Worker for very wide optimizer body ranges; the panel solves synchronously on the
   main thread after painting the busy spinner frame.
-- The single-file build. The source is modular on purpose; a later bundler can inline these
-  modules, the engine modules, the optimizer modules and the engine data into one
-  deployable HTML file.
+- The single-file build. The source is modular on purpose. The repository packager
+  (`../tools/package.mjs`) copies only the runtime files into `dist/` while preserving the
+  sibling folder layout; a later bundler can still inline these modules, the engine modules,
+  the optimizer modules and the engine data into one deployable HTML file.
 
 ## Requirements
 
 - Node.js 18+ for the dev server and the tests.
-- Any static file server that serves the repository root. ES modules and `fetch` do not work
-  from `file://`.
+- Any static file server that serves the repository root, or the packaged `dist/` folder
+  produced by `node ../tools/package.mjs`. ES modules and `fetch` do not work from `file://`.
 
 No dependencies are installed.
 
 ## Run
+
+From the repository root:
+
+```bash
+npm run dev
+# or: node 2k27-myplayer-planner-gui/tools/serve.mjs
+# open http://localhost:5173/2k27-myplayer-planner-gui/
+```
+
+Or from this folder:
 
 ```bash
 cd 2k27-myplayer-planner-gui
@@ -70,9 +81,14 @@ node tools/serve.mjs
 folder, so the page can reach `../2k27-myplayer-engine/` and `../2k27-myplayer-optimizer/`.
 If `npm` is available, `npm run dev` runs the same command.
 
-The server's first line should read `Serving /path/to/2k27-myplayer-planner`. If you serve only
-the GUI folder, the builder still mounts, but the optimizer panel reports that the module is
-unavailable; start `tools/serve.mjs` instead so the sibling optimizer folder is reachable.
+The server's first line should read `Serving /path/to/2k27-myplayer-planner`.
+
+Do not serve this folder on its own. [`src/engine-adapter.js`](src/engine-adapter.js) statically
+imports `../../2k27-myplayer-engine/index.js`, so the builder itself cannot mount without the
+sibling engine folder. The optimizer is imported lazily in [`src/main.js`](src/main.js), so a
+missing optimizer folder degrades to an unavailable optimizer panel rather than stopping the
+builder. Serve the repository root or the packaged `dist/` folder from the repository root's
+[`../README.md`](../README.md#deployment) so both siblings stay reachable.
 
 ## Test
 
@@ -225,5 +241,7 @@ The GUI calls the engine API directly, so there is no compatibility shim:
 ## Later passes
 
 - Move the optimizer solve into a Web Worker so very wide body ranges never block painting.
-- Add `tools/build.mjs` to inline `src/`, `styles/`, the engine modules, the optimizer modules
-  and the engine data into one `dist/index.html`.
+- Add a bundler to inline `src/`, `styles/`, the engine modules, the optimizer modules and the
+  engine data into one deployable HTML file. The root [`../tools/package.mjs`](../tools/package.mjs)
+  already produces a minimal multi-file static deploy folder in `dist/` from the repository
+  root; see [`../README.md`](../README.md#deployment).

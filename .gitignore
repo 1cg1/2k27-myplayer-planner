@@ -19,6 +19,9 @@ Thumbs.db
 # Exported settings backups
 *settings*.json
 
+# Generated static site output
+dist/
+
 # Keep devcontainer configuration tracked
 !.devcontainer/
 !.devcontainer/**
