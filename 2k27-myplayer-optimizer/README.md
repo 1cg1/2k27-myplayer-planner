@@ -109,8 +109,8 @@ Any axis set to `null` searches its whole legal window. With a `null` height,
 | `beamWidth` | `50` | Width of the beam over the constrained attributes. `0` runs the exact branch-and-bound. |
 | `maxArchetypes` | `15` | Top archetypes by maximum possible score to search. `15` searches all. |
 | `maxBodies` | `8` | Candidate bodies evaluated. |
-| `maxNodes` | `200000` | Total search-node budget. |
-| `timeBudgetMs` | `1500` | Wall-clock budget. |
+| `maxNodes` | `5000000` | Total search-node budget. |
+| `timeBudgetMs` | `30000` | Wall-clock budget (30 seconds). |
 | `maxCombinations` | `64` | Cap on badge/threshold DNF combinations. |
 | `thresholdEvaluator` | `null` | Optional `(effective, context) => boolean` callback for custom takeover/animation rules. |
 
@@ -201,9 +201,10 @@ When no valid build is found, `builds` is empty, `best` is `null`, and
 
 ## Performance
 
-* A representative request solves in about half a second in Node.
+* A representative request usually solves in a few seconds in Node.
 * `maxBodies` (default `8`), `maxArchetypes`, `maxNodes` and `timeBudgetMs`
-  bound the search.
+  bound the search. The default wall-clock budget is **30 seconds**, which
+  gives wide body/archetype searches room to finish.
 * Requests are deterministic: identical requests, and goal lists in any order,
   produce identical builds.
 
@@ -244,5 +245,7 @@ node --test test tests
   the declarative `thresholds` hook or a `thresholdEvaluator` callback.
 * Badge-tier goals are supported on the effective vector, but token/slot
   maximisation is not an objective.
-* The GUI runs the solve synchronously (after a paint frame). A Web Worker is a
-  later pass for very wide body ranges.
+* The GUI runs the solve synchronously on the main thread, so the Optimize
+  spinner is marked busy before the solve starts and the browser repaints once
+  the solve returns. A Web Worker is a later pass for keeping the animation
+  smooth during very long searches.

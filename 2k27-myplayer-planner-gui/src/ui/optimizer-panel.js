@@ -195,6 +195,7 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
     result: null,
     status: 'Set a body range and targets, then optimize.',
     tone: 'info',
+    solving: false,
   };
 
   /* --------------------------------------------------------------- controls */
@@ -315,11 +316,17 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
     goalBoard.append(groupEl);
   }
 
+  const solveSpinner = element('span', {
+    class: 'opt-spinner',
+    'aria-hidden': 'true',
+    hidden: '',
+  });
+  const solveLabel = element('span', { class: 'opt-solve-label', text: 'Optimize' });
   const solveButton = element('button', {
     type: 'button',
     class: 'primary opt-solve',
-    text: 'Optimize',
-  });
+    'aria-busy': 'false',
+  }, [solveSpinner, solveLabel]);
 
   const resultBox = element('div', { class: 'opt-result', hidden: true });
   const resultHead = element('div', { class: 'opt-result-head' });
@@ -850,7 +857,7 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
     setHidden(diagnostics, messages.length === 0);
     setText(diagnostics, messages.join(' '));
 
-    setDisabled(applyButton, !build);
+    setDisabled(applyButton, !build || state.solving);
 
     clear(altSelect);
     // The reverse result already returns top-K builds in `builds`; `best` is
@@ -865,8 +872,8 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
       altSelect.append(option);
     });
     if (alternatives.length > 0) altSelect.value = '0';
-    setDisabled(altApplyButton, alternatives.length === 0);
-    setDisabled(altSelect, alternatives.length === 0);
+    setDisabled(altApplyButton, alternatives.length === 0 || state.solving);
+    setDisabled(altSelect, alternatives.length === 0 || state.solving);
   }
 
   function applyBuild(build, message) {
@@ -880,27 +887,36 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
     return false;
   }
 
-  function solveNow() {
-    if (!optimizer) {
-      setStatus(
-        'Optimizer module unavailable \u2014 serve the repository root, not just the GUI folder.',
-        'error',
-      );
-      return null;
+  function setBusy(solving) {
+    state.solving = solving;
+    setHidden(solveSpinner, !solving);
+    setText(solveLabel, solving ? 'Optimizing\u2026' : 'Optimize');
+    toggleClass(solveButton, 'is-busy', solving);
+    setDisabled(solveButton, !optimizer || solving);
+    solveButton.setAttribute('aria-busy', solving ? 'true' : 'false');
+    el.setAttribute('aria-busy', solving ? 'true' : 'false');
+    if (solving) {
+      setDisabled(applyButton, true);
+      setDisabled(altApplyButton, true);
+      setDisabled(altSelect, true);
     }
+  }
 
-    setStatus('Solving\u2026', 'info');
+  function performSolve() {
+    setBusy(true);
     let result;
     try {
       result = optimizer.solveReverse(getRequest());
     } catch (error) {
       state.result = null;
+      setBusy(false);
       setStatus(error.message, 'error');
       renderResult();
       return null;
     }
 
     state.result = result;
+    setBusy(false);
     const builds = result.builds ?? [];
     const best = result.best ?? builds[0];
     const complete = builds.length > 0 && Boolean(best);
@@ -916,6 +932,20 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
     return result;
   }
 
+  function solveNow() {
+    if (!optimizer) {
+      setStatus(
+        'Optimizer module unavailable \u2014 serve the repository root, not just the GUI folder.',
+        'error',
+      );
+      return null;
+    }
+    if (state.solving) return null;
+
+    setStatus('Solving\u2026', 'info');
+    return performSolve();
+  }
+
   /* --------------------------------------------------------------- listeners */
 
   positionSelect.addEventListener('change', () => {
@@ -924,10 +954,12 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
 
   solveButton.addEventListener('click', (event) => {
     event?.preventDefault?.();
-    setStatus('Solving\u2026', 'info');
+    if (!optimizer || state.solving) return;
+    setStatus('Optimizing\u2026 this can take up to 30 seconds.', 'info');
+    setBusy(true);
     renderResult();
-    // Let the browser paint the working state before the synchronous solve.
-    setTimeout(() => solveNow(), 0);
+    // Let the browser paint the busy spinner before the synchronous solve.
+    setTimeout(() => performSolve(), 0);
   });
 
   applyButton.addEventListener('click', () => {
@@ -944,6 +976,7 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
 
   applyPositionDefaults();
 
+  setBusy(false);
   setDisabled(solveButton, !optimizer);
   setStatus(
     optimizer

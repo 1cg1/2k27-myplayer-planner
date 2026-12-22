@@ -12,8 +12,10 @@ import assert from 'node:assert/strict';
 import engine from '../../2k27-myplayer-engine/node.js';
 import optimizer from '../node.js';
 import { createStore } from '../../2k27-myplayer-planner-gui/src/state/store.js';
+import { DEFAULT_MAX_NODES } from '../src/constants.js';
 
-const solve = (request, options = {}) => optimizer.solveReverse(request, options);
+// Keep the suite fast; the production default time budget is 30 seconds.
+const solve = (request, options = {}) => optimizer.solveReverse(request, { timeBudgetMs: 1500, ...options });
 
 const baseRequest = {
   position: 'PG',
@@ -363,5 +365,5 @@ test('representative requests stay within the browser budget', () => {
   });
   assert.ok(result.builds.length > 0);
   assert.ok(result.diagnostics.elapsedMs < 5000);
-  assert.ok(result.diagnostics.counters.nodes <= 200000);
+  assert.ok(result.diagnostics.counters.nodes <= DEFAULT_MAX_NODES);
 });

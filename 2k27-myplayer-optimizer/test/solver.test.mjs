@@ -10,8 +10,14 @@ import assert from 'node:assert/strict';
 
 import engine from '../../2k27-myplayer-engine/node.js';
 import optimizer from '../node.js';
+import {
+  DEFAULT_MAX_NODES,
+  DEFAULT_TIME_BUDGET_MS,
+} from '../src/constants.js';
 
-const solve = (request, options = {}) => optimizer.solveReverse(request, options);
+// Tests keep a short wall-clock budget so the suite stays fast; the production
+// default (30 seconds) is asserted below.
+const solve = (request, options = {}) => optimizer.solveReverse(request, { timeBudgetMs: 1500, ...options });
 
 const example = {
   position: 'PG',
@@ -29,6 +35,11 @@ test('the optimizer exposes only the reverse solver', () => {
   assert.equal(typeof optimizer.solveReverse, 'function');
   assert.equal(typeof optimizer.normalizeRequest, 'function');
   assert.equal(('solve' in optimizer), false);
+});
+
+test('default search budgets are generous', () => {
+  assert.equal(DEFAULT_TIME_BUDGET_MS, 30000);
+  assert.equal(DEFAULT_MAX_NODES, 5000000);
 });
 
 test('the example request reaches 99 with every goal met', () => {
@@ -178,6 +189,16 @@ test('a search-budget failure is reported as bounded and not exhaustive', () => 
   if (result.builds.length === 0) {
     assert.equal(result.diagnostics.reason, 'search-budget');
   }
+});
+
+test('a search-budget failure gives a user-facing suggestion', () => {
+  const result = solve(example, { maxNodes: 1, beamWidth: 0 });
+  assert.equal(result.builds.length, 0);
+  assert.equal(result.diagnostics.reason, 'search-budget');
+  const message = result.diagnostics.suggestions[0].message;
+  assert.match(message, /ran out of time/);
+  assert.match(message, /Narrow the height, weight or wingspan range/);
+  assert.doesNotMatch(message, /maxNodes|timeBudgetMs/);
 });
 
 test('identical requests and reordered goals produce identical builds', () => {

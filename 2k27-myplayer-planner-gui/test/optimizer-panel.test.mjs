@@ -27,12 +27,21 @@ const EXAMPLE = {
   ],
 };
 
-function setup() {
+function setup(override = null) {
   const dom = createDom();
   globalThis.document = dom.document;
 
   const store = createStore(engine);
-  const optimizer = createOptimizerFor(engine);
+  const baseOptimizer = createOptimizerFor(engine);
+  // Keep tests fast; the production default time budget (30s) lives in the
+  // optimizer package. Individual tests can override options if they need to.
+  const optimizer = override ?? {
+    ...baseOptimizer,
+    solveReverse: (request, options = {}) => baseOptimizer.solveReverse(request, {
+      timeBudgetMs: 1500,
+      ...options,
+    }),
+  };
   const panel = createOptimizerPanel({ engine, store, optimizer });
   dom.ids.get('optimizer-panel').append(panel.el);
   panel.render(store.snapshot());
@@ -303,6 +312,85 @@ test('focus targets the height control', () => {
   panel.setRequest({ position: 'PG', height: 75 });
   panel.focus();
   assert.equal(dom.document.activeElement, sliders(axis(dom, 'height'))[0]);
+});
+
+test('clicking optimize marks the button busy with a spinner before solving', async () => {
+  const { dom, panel } = setup();
+  panel.setRequest(EXAMPLE);
+
+  const solve = mount(dom).find((node) => node.classList.contains('opt-solve'));
+  const spinner = solve.find((node) => node.classList.contains('opt-spinner'));
+
+  solve.dispatch('click');
+
+  // The busy state must be visible before the deferred synchronous solve runs.
+  assert.equal(spinner.hidden, false);
+  assert.equal(solve.disabled, true);
+  assert.equal(solve.classList.contains('is-busy'), true);
+  assert.equal(solve.getAttribute('aria-busy'), 'true');
+  assert.equal(
+    mount(dom).find((node) => node.classList.contains('optimizer-content')).getAttribute('aria-busy'),
+    'true',
+  );
+  assert.match(
+    mount(dom).find((node) => node.classList.contains('opt-status')).textContent,
+    /Optimizing/,
+  );
+
+  await new Promise((resolve) => setTimeout(resolve, 10));
+
+  assert.equal(spinner.hidden, true);
+  assert.equal(solve.disabled, false);
+  assert.equal(solve.classList.contains('is-busy'), false);
+  assert.equal(solve.getAttribute('aria-busy'), 'false');
+  assert.match(
+    mount(dom).find((node) => node.classList.contains('opt-status')).textContent,
+    /Found/,
+  );
+});
+
+test('a thrown solve error clears the busy spinner and shows the message', async () => {
+  const failing = {
+    solveReverse() {
+      throw new Error('boom');
+    },
+    normalizeRequest() {
+      return {};
+    },
+  };
+  const { dom, panel } = setup(failing);
+  panel.setRequest(EXAMPLE);
+
+  const solve = mount(dom).find((node) => node.classList.contains('opt-solve'));
+  const spinner = solve.find((node) => node.classList.contains('opt-spinner'));
+
+  solve.dispatch('click');
+  assert.equal(spinner.hidden, false);
+  assert.equal(solve.disabled, true);
+
+  await new Promise((resolve) => setTimeout(resolve, 10));
+
+  assert.equal(spinner.hidden, true);
+  assert.equal(solve.disabled, false);
+  assert.equal(solve.classList.contains('is-busy'), false);
+  const status = mount(dom).find((node) => node.classList.contains('opt-status'));
+  assert.match(status.textContent, /boom/);
+  assert.equal(status.dataset.tone, 'error');
+});
+
+test('repeated optimize clicks while busy do not start another solve', async () => {
+  const { dom, panel } = setup();
+  panel.setRequest(EXAMPLE);
+
+  const solve = mount(dom).find((node) => node.classList.contains('opt-solve'));
+  solve.dispatch('click');
+  assert.equal(solve.disabled, true);
+  // A second click while solving must be ignored (button is disabled, guard).
+  solve.dispatch('click');
+  assert.equal(panel.getResult(), null);
+
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.equal(solve.disabled, false);
 });
 
 test('solving then applying loads a complete build into the store', () => {

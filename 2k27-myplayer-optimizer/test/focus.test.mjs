@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import engine from '../../2k27-myplayer-engine/node.js';
 import optimizer from '../node.js';
 
-const solve = (request, options = {}) => optimizer.solveReverse(request, options);
+const solve = (request, options = {}) => optimizer.solveReverse(request, { timeBudgetMs: 1500, ...options });
 const sum = (values) => values.reduce((total, value) => total + value, 0);
 
 /** Three-Point Shot, Ball Handle, Steal. */

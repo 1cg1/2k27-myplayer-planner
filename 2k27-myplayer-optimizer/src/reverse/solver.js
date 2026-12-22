@@ -7,6 +7,10 @@
  */
 
 import { enumerateBodies } from '../bodies.js';
+import {
+  DEFAULT_MAX_NODES,
+  DEFAULT_TIME_BUDGET_MS,
+} from '../constants.js';
 import { normalizeReverseRequest } from './request.js';
 import { buildCombinations } from './thresholds.js';
 import {
@@ -49,8 +53,13 @@ export function solveReverse({
 }) {
   const started = now();
   const request = normalizeReverseRequest(input, engine);
-  const maxNodes = normalizePositiveInt(options.maxNodes, 200000, 1, 5000000);
-  const timeBudgetMs = normalizePositiveInt(options.timeBudgetMs, 1500, 1, 60000);
+  const maxNodes = normalizePositiveInt(options.maxNodes, DEFAULT_MAX_NODES, 1, DEFAULT_MAX_NODES);
+  const timeBudgetMs = normalizePositiveInt(
+    options.timeBudgetMs,
+    DEFAULT_TIME_BUDGET_MS,
+    1,
+    120000,
+  );
   const maxBodies = normalizePositiveInt(options.maxBodies, 8, 1, 200);
   const maxCombinations = normalizePositiveInt(options.maxCombinations, 64, 1, 1024);
   const beamWidth = normalizePositiveInt(options.beamWidth, 50, 0, 100000);
@@ -331,7 +340,8 @@ export function solveReverse({
     } else if (reason === 'search-budget') {
       suggestions.push({
         kind: 'widen-budget',
-        message: 'The search budget was exhausted before a valid build was found; raise maxNodes/timeBudgetMs or narrow the body range.',
+        message: 'The search ran out of time before finding a valid build. '
+          + 'Narrow the height, weight or wingspan range, or relax a target.',
       });
     } else {
       suggestions.push({

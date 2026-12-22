@@ -10,6 +10,9 @@ import engine from '../../2k27-myplayer-engine/node.js';
 import optimizer from '../node.js';
 import { createStore } from '../../2k27-myplayer-planner-gui/src/state/store.js';
 
+// Keep the contract suite fast; the production default is 30 seconds.
+const solve = (request, options = {}) => optimizer.solveReverse(request, { timeBudgetMs: 1500, ...options });
+
 const requests = [
   {
     position: 'PG',
@@ -71,7 +74,7 @@ function effectiveFromBuild(build, ceilings) {
 
 for (const [index, request] of requests.entries()) {
   test(`contract: request ${index + 1} is engine-valid and store-round-trips`, () => {
-    const result = optimizer.solveReverse({ ...request, limit: 1 });
+    const result = solve({ ...request, limit: 1 });
     assert.ok(result.builds.length > 0, `expected a build for request ${index + 1}`);
 
     const { build } = result.best;
@@ -123,7 +126,7 @@ for (const [index, request] of requests.entries()) {
 }
 
 test('contract: every goal is satisfied by the returned effective vector', () => {
-  const result = optimizer.solveReverse({ ...requests[0], limit: 1 });
+  const result = solve({ ...requests[0], limit: 1 });
   const byIndex = new Map(result.best.goals.map((goal) => [goal.index, goal]));
 
   for (const goal of byIndex.values()) {
@@ -135,7 +138,7 @@ test('contract: every goal is satisfied by the returned effective vector', () =>
 });
 
 test('contract: top-K builds are all engine-valid and ranked by cost', () => {
-  const result = optimizer.solveReverse({ ...requests[0], limit: 3 });
+  const result = solve({ ...requests[0], limit: 3 });
   assert.ok(result.builds.length > 0);
 
   for (const record of result.builds) {

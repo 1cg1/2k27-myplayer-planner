@@ -318,7 +318,9 @@
 
 .opt-actions {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
+  gap: 10px;
 }
 
 .opt-actions .primary,
@@ -332,10 +334,42 @@
   letter-spacing: 0.04em;
 }
 
+.opt-actions .primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
 .opt-actions .primary:disabled,
 .opt-apply:disabled {
   opacity: 0.4;
   cursor: default;
+}
+
+/* A busy button keeps its gold frame while disabled so the spinner reads as progress. */
+.opt-actions .primary.is-busy:disabled {
+  opacity: 1;
+  color: var(--gold);
+  cursor: progress;
+}
+
+.opt-spinner {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: opt-spin 0.7s linear infinite;
+}
+
+.opt-spinner[hidden] {
+  display: none;
+}
+
+@keyframes opt-spin {
+  to { transform: rotate(360deg); }
 }
 
 .opt-result {

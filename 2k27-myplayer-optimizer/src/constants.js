@@ -21,6 +21,12 @@ export const BODY_PREFERENCES = Object.freeze([
 /** Default cap on bodies fully evaluated. Keeps the browser responsive. */
 export const DEFAULT_MAX_BODY_CANDIDATES = 96;
 
+/** Default wall-clock search budget for the reverse solver, in milliseconds. */
+export const DEFAULT_TIME_BUDGET_MS = 30000;
+
+/** Default search-node budget for the reverse solver. */
+export const DEFAULT_MAX_NODES = 5000000;
+
 /** Saturation safety cap. */
 export const MAX_SATURATION_STEPS = 600;
 

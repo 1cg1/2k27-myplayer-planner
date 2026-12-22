@@ -22,7 +22,10 @@ Everything the GUI imports comes from `src/`, `styles/` and the engine folder.
 - Optimizer panel: position, earned cap breakers, and height / weight / wingspan sliders with
   an **Any / Exact / Range** toggle per axis. It is wired to the single reverse solver
   (`optimizer.solveReverse`) and has no solver or fill selector: each solve returns up to 5
-  builds ranked by base total then cap breakers used. All three axes start on **Any**, which
+  builds ranked by base total then cap breakers used. The solve runs on the main thread with a
+  30-second default search budget; clicking **Optimize** marks the button busy with a spinner
+  and **Optimizing…** label (and disables the solve/apply controls) before the solve runs, then
+  clears the busy state when it finishes or errors. All three axes start on **Any**, which
   sends `null` so the solver searches every legal height, weight and span. **Exact** shows one
   slider; **Range** reveals a second for a minimum and maximum, and the two tracks keep a
   fixed scale so dragging one thumb never rescales or moves the other. Height is set first:
@@ -38,8 +41,8 @@ Everything the GUI imports comes from `src/`, `styles/` and the engine folder.
 ## Not included yet
 
 - Share codes and JSON export.
-- A Web Worker for very wide optimizer body ranges; the panel solves synchronously after
-  a paint frame.
+- A Web Worker for very wide optimizer body ranges; the panel solves synchronously on the
+  main thread after painting the busy spinner frame.
 - The single-file build. The source is modular on purpose; a later bundler can inline these
   modules, the engine modules, the optimizer modules and the engine data into one
   deployable HTML file.
@@ -85,10 +88,11 @@ breaker chips, badge filters and reset update the DOM and the store together.
 `test/optimizer-panel.test.mjs` mounts the optimizer panel, checks that the form has no fill
 or breaker-policy selectors, the Any-by-default axes, the blank-goal rule and the height-Any
 lock on weight/wingspan, verifies that range thumbs keep a static scale, moves the height
-slider and asserts the wingspan window follows the engine's limits, then solves a real
-request through the reverse solver (`solveReverse`), applies the cheapest build through
-`store.loadBuild`, applies a top-K alternative, and checks that an impossible request shows
-diagnostics without an apply action.
+slider and asserts the wingspan window follows the engine's limits, checks that clicking
+**Optimize** marks the button busy with a spinner before the solve and clears it on success
+or error, then solves a real request through the reverse solver (`solveReverse`), applies
+the cheapest build through `store.loadBuild`, applies a top-K alternative, and checks that
+an impossible request shows diagnostics without an apply action.
 
 ## Architecture
 
