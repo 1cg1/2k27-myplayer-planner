@@ -2,12 +2,5 @@
   "name": "2k27-myplayer-planner",
   "image": "mcr.microsoft.com/devcontainers/javascript-node:26",
   "remoteUser": "node",
-  "forwardPorts": [5173, 3000, 8080],
-  "customizations": {
-    "vscode": {
-      "extensions": [
-        "ZooCodeOrganization.zoo-code"
-      ]
-    }
-  }
+  "forwardPorts": [5173, 3000, 8080]
 }

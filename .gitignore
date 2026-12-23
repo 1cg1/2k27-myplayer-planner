@@ -22,6 +22,9 @@ Thumbs.db
 # Generated static site output
 dist/
 
+# Local planning notes
+plans/
+
 # Keep devcontainer configuration tracked
 !.devcontainer/
 !.devcontainer/**

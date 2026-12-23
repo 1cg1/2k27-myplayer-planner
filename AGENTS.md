@@ -17,4 +17,5 @@ These rules apply to every agent and contributor working in this repository. The
 
 - At the end of each completed milestone or working feature, stage the changes and create a clear, descriptive local Git commit.
 - Use descriptive commit messages (for example `feat: ...`, `fix: ...`, `chore: ...`) that summarize the completed work.
-- This repository is local-only: do not add a remote/origin or push unless explicitly requested.
+- Keep `plans/` and `.env` local-only: never commit, push, or track them.
+- Pushing to `origin main` is allowed when explicitly requested or after a milestone is complete.
