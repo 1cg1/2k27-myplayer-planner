@@ -1,114 +1,251 @@
 /* ==========================================================================
-   Attribute board: rows, range bars, ceiling marker, chips, breaker rungs
+   Attribute board: discipline groups, hairline rows, sliders, lock, rungs
    ========================================================================== */
 
-.attr-group { margin-bottom: 8px; }
+.attr-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 28px;
+  align-items: start;
+  min-width: 0;
+}
+
+.attr-group { min-width: 0; }
 
 .attr-group-head {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 3px 0 5px;
-  border-bottom: 1px solid var(--line-soft);
-  margin-bottom: 5px;
+  padding: 0 0 8px;
+  border-bottom: 1px solid var(--line);
 }
 
 .attr-group-head .dot {
-  width: 8px;
-  height: 8px;
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 8px var(--accent);
 }
 
 .attr-group-head h3 {
-  margin: 0;
-  font-size: 0.74rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--accent);
-  font-weight: 800;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
 }
 
 .attr-group-head .count {
   margin-left: auto;
-  font-size: 0.68rem;
+  font-family: var(--mono);
+  font-size: var(--fs-2xs);
   color: var(--muted-2);
   font-variant-numeric: tabular-nums;
 }
 
+.attr-rows { display: grid; }
+
+/* ------------------------------------------------------------------- row */
+
 .attr {
-  padding: 2px 7px;
-  margin: 0 -7px;
-  border-radius: 10px;
+  position: relative;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 8px;
+  margin: 0 -8px;
+  border-radius: var(--r-sm);
   transition: background 0.12s ease;
 }
 
-.attr:hover { background: rgba(255, 255, 255, 0.025); }
+.attr + .attr::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 8px;
+  right: 8px;
+  height: 1px;
+  background: var(--line-soft);
+}
+
+.attr:hover { background: var(--hover); }
 
 .attr-head {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-bottom: 0;
+  gap: 4px;
+  min-width: 0;
 }
 
 .attr-name {
-  font-size: var(--attr-name-size);
-  font-weight: 600;
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: var(--fs-base);
+  font-weight: 500;
+  color: var(--text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .attr-values {
+  flex: 0 0 auto;
   margin-left: auto;
   display: flex;
-  align-items: baseline;
-  gap: 3px;
+  align-items: center;
+  gap: 6px;
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------------------------------------------------------------- lock */
-
-.lock-btn {
-  flex: 0 0 auto;
-  width: 22px;
-  height: 22px;
-  display: grid;
-  place-items: center;
-  border-radius: 6px;
-  border: 1px solid transparent;
-  font-size: 11px;
-  line-height: 1;
-  opacity: 0.4;
-  transition: opacity 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+.attr-base {
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  color: var(--muted-2);
+  white-space: nowrap;
 }
 
-.lock-btn:hover { opacity: 1; border-color: var(--line); }
+.attr-gain {
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.cap-label {
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  color: var(--muted-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.cap-label b {
+  color: var(--text-soft);
+  font-weight: 600;
+}
+
+.cap-word {
+  margin-right: 2px;
+  font-family: var(--font);
+  font-size: var(--fs-2xs);
+  color: var(--muted-2);
+}
+
+.cap-delta {
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.cap-delta.up { color: var(--ok); background: var(--ok-soft); }
+.cap-delta.down { color: var(--danger); background: var(--danger-soft); }
+
+/* why the next +1 is refused */
+.attr-block-chip {
+  padding: 2px 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel-2);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.attr.is-raise-blocked .attr-block-chip {
+  border-color: var(--line-strong);
+  color: var(--text-soft);
+}
+
+/* ------------------------------------------------------------- lock icon */
+
+.lock-btn {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  color: var(--muted-2);
+  opacity: 0.6;
+  transition: opacity 0.12s ease, border-color 0.12s ease, background 0.12s ease,
+    color 0.12s ease;
+}
+
+.lock-btn::before {
+  content: "";
+  box-sizing: border-box;
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  width: 8px;
+  height: 7px;
+  margin-left: -4px;
+  border: 1.5px solid currentColor;
+  border-bottom: 0;
+  border-radius: 3px 3px 0 0;
+}
+
+.lock-btn::after {
+  content: "";
+  box-sizing: border-box;
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  width: 11px;
+  height: 7px;
+  margin-left: -5.5px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+/* Unlocked: the shackle swings open and to the side. */
+.lock-btn[aria-pressed="false"]::before {
+  border-left-color: transparent;
+  transform: translateX(1.5px) rotate(12deg);
+  transform-origin: bottom left;
+}
+
+.lock-btn:hover {
+  opacity: 1;
+  border-color: var(--line);
+  background: var(--hover);
+  color: var(--text-soft);
+}
 
 .lock-btn[aria-pressed="true"] {
   opacity: 1;
-  border-color: var(--gold);
+  border-color: var(--gold-line);
   background: var(--gold-soft);
+  color: var(--gold);
 }
 
-/* ------------------------------------------------------------ value text */
+/* ----------------------------------------------------------- value input */
 
 .rating-input {
-  width: 34px;
-  padding: 1px 2px;
-  text-align: right;
-  font: inherit;
-  font-size: var(--attr-value-size);
-  font-weight: 800;
-  line-height: 1.1;
-  color: var(--text);
-  background: transparent;
+  width: 38px;
+  height: 24px;
+  padding: 0 3px;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
   -moz-appearance: textfield;
   appearance: textfield;
+  transition: border-color 0.12s ease, background 0.12s ease;
 }
 
 .rating-input::-webkit-inner-spin-button,
@@ -118,221 +255,209 @@
   margin: 0;
 }
 
-.rating-input:hover { border-color: var(--line); background: #0a0e14; }
-.rating-input:focus { border-color: var(--gold); background: #0a0e14; }
-
-.cap-label {
-  font-size: var(--attr-cap-size);
-  white-space: nowrap;
-  color: var(--muted-2);
+.rating-input:hover {
+  border-color: var(--line);
+  background: var(--bg);
 }
 
-.cap-label b { color: var(--text); font-weight: 800; }
-
-.cap-word {
-  margin-right: 3px;
-  font-size: 0.56rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--muted-2);
+.rating-input:focus {
+  border-color: var(--gold-line);
+  background: var(--bg);
 }
 
-.cap-delta {
-  margin-left: 3px;
-  padding: 0 3px;
-  border-radius: 4px;
-  font-size: 0.62rem;
-  font-weight: 800;
+.rating-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
-.cap-delta.up { color: var(--ok); background: rgba(61, 220, 132, 0.13); }
-.cap-delta.down { color: var(--danger); background: rgba(255, 92, 108, 0.13); }
+/* ------------------------------------------------------ slider and ticks */
 
-/* breaker breakdown: "27 +13 40/51" */
-.attr-base {
-  font-size: 0.76rem;
-  color: var(--muted-2);
-  white-space: nowrap;
-}
-
-.attr-gain {
-  padding: 1px 5px;
-  border-radius: 5px;
-  font-size: var(--attr-gain-size);
-  font-weight: 800;
-  line-height: 1.3;
-  white-space: nowrap;
-  color: var(--gold);
-  background: var(--gold-soft);
-}
-
-/* why the next +1 is refused */
-.attr-block-chip {
-  padding: 0 4px;
-  border-radius: 5px;
-  border: 1px solid var(--line);
-  font-size: 0.56rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  line-height: 1.45;
-  white-space: nowrap;
-  color: var(--muted);
-  background: #0a0e14;
-}
-
-/* ------------------------------------------------------------- bar */
-
-.attr-bar {
+.attr-controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
-}
-
-.attr-bar input[type="range"] {
-  flex: 1 1 auto;
+  gap: 6px 10px;
   min-width: 0;
 }
 
-/* The bar always spans 25-99; the cap marker sits at this body's ceiling and
-   everything beyond it is dead space. */
+.attr-bar {
+  flex: 1 1 150px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
 .range-wrap {
   position: relative;
   flex: 1 1 auto;
-  min-width: 0;
   display: flex;
   align-items: center;
+  min-width: 0;
 }
 
-.range-wrap::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: var(--cap-pct, 100%);
-  right: 0;
-  height: 5px;
-  transform: translateY(-50%);
-  border-radius: 0 99px 99px 0;
-  border-left: 2px solid var(--gold);
-  background: rgba(0, 0, 0, 0.35);
-  opacity: 0.8;
-  pointer-events: none;
-}
-
-/* range input styling */
-input[type="range"] {
+.rating-range {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 15px;
+  height: 18px;
+  margin: 0;
   background: transparent;
   cursor: pointer;
-  margin: 0;
 }
 
-input[type="range"]::-webkit-slider-runnable-track {
-  height: 5px;
-  border-radius: 99px;
-  background:
-    linear-gradient(90deg, var(--accent, #35a7ff) var(--fill, 0%), rgba(255, 255, 255, 0.08) var(--fill, 0%));
+/* Flat slider track: a filled value bar ending at the current rating, plus a
+   darker dead zone past the body's ceiling marker. No gradients or glow. */
+.rating-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: var(--r-pill);
+  background-color: var(--slider-empty);
+  background-image:
+    linear-gradient(90deg, var(--accent, var(--gold)) 0 var(--fill, 0%), transparent var(--fill, 0%)),
+    linear-gradient(90deg, transparent 0 var(--cap-pct, 100%), var(--slider-dead) var(--cap-pct, 100%)),
+    linear-gradient(90deg, var(--line-strong) 0 var(--cap-pct, 100%), transparent var(--cap-pct, 100%));
 }
 
-input[type="range"]::-moz-range-track {
-  height: 5px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.08);
+.rating-range:disabled::-webkit-slider-runnable-track {
+  background-image:
+    linear-gradient(90deg, var(--muted-2) 0 var(--fill, 0%), transparent var(--fill, 0%)),
+    linear-gradient(90deg, transparent 0 var(--cap-pct, 100%), var(--slider-dead) var(--cap-pct, 100%)),
+    linear-gradient(90deg, var(--line-strong) 0 var(--cap-pct, 100%), transparent var(--cap-pct, 100%));
 }
 
-input[type="range"]::-moz-range-progress {
-  height: 5px;
-  border-radius: 99px;
-  background: var(--accent, #35a7ff);
-}
-
-input[type="range"]::-webkit-slider-thumb {
+.rating-range::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 13px;
-  height: 13px;
+  width: 12px;
+  height: 12px;
   margin-top: -4px;
+  border: 2px solid var(--accent, var(--gold));
   border-radius: 50%;
-  background: #0b1016;
-  border: 2px solid var(--accent, #35a7ff);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--accent, #35a7ff) 60%, transparent);
+  background: var(--panel);
+  box-shadow: none;
+  transition: transform 0.12s ease;
 }
 
-input[type="range"]::-moz-range-thumb {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: #0b1016;
-  border: 2px solid var(--accent, #35a7ff);
+.rating-range:hover::-webkit-slider-thumb { transform: scale(1.1); }
+
+.rating-range::-moz-range-track {
+  height: 4px;
+  border-radius: var(--r-pill);
+  background-color: var(--slider-empty);
+  background-image:
+    linear-gradient(90deg, transparent 0 var(--cap-pct, 100%), var(--slider-dead) var(--cap-pct, 100%)),
+    linear-gradient(90deg, var(--line-strong) 0 var(--cap-pct, 100%), transparent var(--cap-pct, 100%));
 }
 
-input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
+.rating-range::-moz-range-progress {
+  height: 4px;
+  border-radius: var(--r-pill);
+  background: var(--accent, var(--gold));
+}
+
+.rating-range:disabled::-moz-range-progress { background: var(--muted-2); }
+
+.rating-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--accent, var(--gold));
+  border-radius: 50%;
+  background: var(--panel);
+  box-sizing: border-box;
+}
+
+.rating-range:focus-visible {
+  border-radius: var(--r-pill);
+}
+
+.rating-range:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Ceiling tick: the hard limit this body allows. */
+.range-wrap::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: var(--cap-pct, 100%);
+  width: 1px;
+  height: 10px;
+  transform: translate(-50%, -50%);
+  background: var(--muted-2);
+  opacity: 0.65;
+  pointer-events: none;
+}
 
 /* --------------------------------------------------------------- states */
 
 .attr.is-capped .rating-input { color: var(--gold); }
-
-/* the next point would be refused: the bar dims, the numbers stay bright */
-.attr.is-raise-blocked input[type="range"] { filter: saturate(0.15) brightness(0.75); }
-.attr.is-raise-blocked .range-wrap::after { opacity: 0.35; }
-
-.attr.is-locked { background: rgba(255, 199, 77, 0.06); }
 .attr.is-locked .attr-name { color: var(--gold); }
+.attr.is-frozen .attr-name { color: var(--finishing); }
 
-.attr.is-frozen { background: rgba(53, 167, 255, 0.06); }
-.attr.is-frozen .attr-name { color: #6cc4ff; }
+.attr.is-raise-blocked .rating-range { opacity: 0.6; }
+.attr.is-raise-blocked .range-wrap::after { opacity: 0.35; }
+.attr.is-locked .rating-range,
+.attr.is-frozen .rating-range { opacity: 0.45; }
 
-.attr.is-maxed .rating-input { color: var(--text); }
-
-.attr.is-locked input[type="range"],
-.attr.is-frozen input[type="range"] { opacity: 0.45; }
-
-.attr.is-maxed input[type="range"] { filter: saturate(0.55); }
-
-/* --------------------------------------------------------- breaker chips */
+/* -------------------------------------------------------- breaker rungs */
 
 .rungs {
-  display: flex;
-  gap: 4px;
-  margin-top: 2px;
-  flex-wrap: wrap;
-  min-height: 0;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: 2px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-sm);
+  background: var(--bg);
 }
 
 .rung {
-  padding: 1px 7px;
-  border-radius: 99px;
-  border: 1px solid var(--line);
-  background: #0a0e14;
-  font-size: var(--attr-rung-size);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.25;
+  min-width: 28px;
+  height: 20px;
+  padding: 0 5px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
   color: var(--muted-2);
-  transition: all 0.12s ease;
+  font-family: var(--mono);
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
 }
 
-.rung:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+.rung:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--text);
+}
 
 .rung[aria-pressed="true"] {
-  background: var(--gold-soft);
-  border-color: var(--gold);
-  color: var(--gold);
+  border-color: transparent;
+  background: var(--gold);
+  color: var(--on-gold);
+  font-weight: 700;
 }
 
-.rung:disabled { opacity: 0.35; cursor: not-allowed; }
+.rung:disabled { opacity: 0.38; }
 
-/* Below 99 OVR a rung is pending, not spent: it still has a real gain to give
-   once the build is complete, so it stays legible with a dashed gold shell. */
+/* Pending 99 state: no breaker spent yet, but the rung still has gain to give. */
 .rung.is-ovr-locked:disabled {
-  opacity: 0.85;
+  opacity: 0.9;
+  border: 1px dashed var(--gold-line);
+  background: var(--gold-wash);
   color: var(--muted);
-  border-style: dashed;
-  border-color: rgba(255, 199, 77, 0.45);
-  background: rgba(255, 199, 77, 0.05);
+}
+
+/* ------------------------------------------------------------- responsive */
+
+@media (max-width: 920px) {
+  .attr-columns { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (pointer: coarse) {
-  .step { width: 28px; height: 28px; font-size: 1rem; }
+  .lock-btn { width: 28px; height: 28px; }
+  .rung { min-width: 32px; height: 24px; }
 }

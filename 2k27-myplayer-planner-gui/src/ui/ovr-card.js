@@ -1,5 +1,5 @@
 /**
- * Topbar: the OVR ring and the body summary line.
+ * Top bar: the compact OVR stat block and the body summary line.
  */
 
 import { formatDecimal, formatHeight, formatWeight, formatWingspan } from '../format.js';
@@ -11,7 +11,7 @@ export function createOvrCard({ summaryEl }) {
   const barFill = element('div', { class: 'ovr-bar-fill' });
   const sub = element('div', { class: 'ovr-sub', 'aria-live': 'polite', text: '25.0 detailed' });
 
-  const el = element('div', { class: 'ovr-card' }, [
+  const el = element('div', { class: 'ovr-card', 'data-state': 'building' }, [
     ring,
     element('div', { class: 'ovr-meta' }, [
       element('div', { class: 'ovr-label', text: 'Overall potential' }),
@@ -29,7 +29,6 @@ export function createOvrCard({ summaryEl }) {
     const percent = (ovr.overall / 99) * 100;
 
     setText(value, ovr.overall);
-    ring.style.setProperty('--pct', `${percent}%`);
     barFill.style.width = `${percent}%`;
 
     if (derived.overBudget) {
@@ -40,12 +39,8 @@ export function createOvrCard({ summaryEl }) {
       setText(sub, `${detailText} detailed · headroom ${ovr.headroom ?? '—'} · ${badgeLabel}`);
     }
 
-    ring.style.background = ovr.isComplete
-      ? 'conic-gradient(var(--ok) 100%, rgba(255,255,255,.06) 0), var(--panel-2)'
-      : derived.overBudget
-        ? 'conic-gradient(var(--danger) 100%, rgba(255,255,255,.06) 0), var(--panel-2)'
-        : '';
-    ring.dataset.state = derived.overBudget ? 'over-budget' : ovr.isComplete ? 'complete' : 'building';
+    el.dataset.state = derived.overBudget ? 'over-budget' : ovr.isComplete ? 'complete' : 'building';
+    ring.dataset.state = el.dataset.state;
 
     const body = state.body;
     clear(summaryEl);

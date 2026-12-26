@@ -41,6 +41,34 @@ Everything the GUI imports comes from `src/`, `styles/` and the engine folder.
 - A top-bar **Optimizer** button expands and scrolls to the collapsible optimizer panel. The
   panel starts collapsed; click its summary row or the top-bar button to expand it.
 
+## Layout and styling
+
+The interface is a flat, dark analytics workspace: solid neutral surfaces, quiet 1px hairlines,
+a single restrained amber accent for OVR / primary actions / focus, and tabular monospaced
+numerals for every rating, height, weight, span and token count. There are no gradients, glows
+or emoji icons; the lock, met / missed requirement and goal-result indicators are drawn with CSS.
+
+- **Top bar** (sticky, flat, single row): brand, compact OVR stat block (value, bar, detailed
+  line), live body summary, boot status, and a ghost **Optimizer** button.
+- **Body strip** (full width above the workspace): Position as a segmented control, compact
+  Height / Weight / Wingspan sliders with values and end labels, and the earned cap breaker
+  budget on the right. It collapses to stacked rows on narrow screens.
+- **Workspace** (two columns): the attributes board on the left and a ~340px badges sidebar on
+  the right. The 21 attribute rows are grouped by discipline in a two-column CSS grid (one
+  column on narrow screens), with hairline-separated rows, a CSS-drawn lock button, a slim flat
+  slider with a ceiling tick, and the five breaker rungs as a segmented mini-control.
+- **Optimizer**: the `<details>` summary is a clean panel row with a CSS chevron. The open
+  content is split into **Constraints** (position, earned breakers, three axis cards with
+  Any / Exact / Range and sliders) and **Goals** (two aligned columns of hairline rows), then an
+  action bar with status and the **Optimize** button. Results render on a distinct raised surface
+  with the headline, goal results, cost line, **Apply to builder**, diagnostics and alternatives.
+- **Status bar**: slim fixed bottom bar with the status line on the left and a ghost
+  **Reset build** button on the right.
+- **Design tokens** live in [`styles/theme.css`](styles/theme.css): surfaces, text levels,
+  semantic and discipline accents, a 4px spacing scale, a 6 / 10 / 14px radius scale, the UI and
+  monospaced font stacks, and focus-visible / reduced-motion rules. Hard-coded colours are not
+  used outside `theme.css`.
+
 ## Not included yet
 
 - Share codes and JSON export.
@@ -93,7 +121,7 @@ builder. Serve the repository root or the packaged `dist/` folder from the repos
 ## Test
 
 ```bash
-node --test test/store.test.mjs test/ui.test.mjs
+node --test test/store.test.mjs test/ui.test.mjs test/optimizer-panel.test.mjs
 # or: npm test
 ```
 
@@ -155,12 +183,19 @@ flowchart TD
 | [`src/ui/attribute-board.js`](src/ui/attribute-board.js) | discipline groups and row registry |
 | [`src/ui/attribute-row.js`](src/ui/attribute-row.js) | one attribute row |
 | [`src/ui/rung-chips.js`](src/ui/rung-chips.js) | five breaker chips |
-| [`src/ui/body-panel.js`](src/ui/body-panel.js) | positions, dimensions, breaker budget |
-| [`src/ui/ovr-card.js`](src/ui/ovr-card.js) | topbar OVR and body summary |
+| [`src/ui/body-panel.js`](src/ui/body-panel.js) | horizontal builder strip: positions, dimensions, breaker budget |
+| [`src/ui/ovr-card.js`](src/ui/ovr-card.js) | topbar OVR stat block and body summary |
 | [`src/ui/badges-panel.js`](src/ui/badges-panel.js) | filters and badge cards |
 | [`src/ui/token-strip.js`](src/ui/token-strip.js) | tokens and slots |
 | [`src/ui/optimizer-panel.js`](src/ui/optimizer-panel.js) | body ranges, goals, breakers, solve and apply |
 | [`src/ui/status-bar.js`](src/ui/status-bar.js) | status text and reset |
+| [`styles/theme.css`](styles/theme.css) | design tokens, reset, typography and shared controls |
+| [`styles/layout.css`](styles/layout.css) | top bar, workspace grid, panels, token strip, responsive rules |
+| [`styles/body.css`](styles/body.css) | horizontal body strip layout |
+| [`styles/attributes.css`](styles/attributes.css) | discipline grid, attribute rows, slider, lock, rungs |
+| [`styles/badges.css`](styles/badges.css) | filters, badge rows, requirement and tier indicators |
+| [`styles/optimizer.css`](styles/optimizer.css) | collapsible summary, constraints, goals, results |
+| [`styles/status.css`](styles/status.css) | fixed status bar |
 | [`styles/app.css`](styles/app.css) | imports the split stylesheets |
 | [`tools/serve.mjs`](tools/serve.mjs) | zero-dependency dev server |
 

@@ -143,7 +143,12 @@ function createAxis({ id, label, format, emit }) {
     });
     range.value = '0';
 
-    const el = element('div', { class: 'opt-axis-bar' }, [down, range, up]);
+    const el = element('div', { class: 'opt-axis-bar' }, [
+      element('span', { class: 'opt-bar-tag', text: which === 'min' ? 'Min' : 'Max' }),
+      down,
+      range,
+      up,
+    ]);
 
     down.addEventListener('click', () => emit({
       type: 'step', id, which, delta: -1,
@@ -170,8 +175,10 @@ function createAxis({ id, label, format, emit }) {
 
   const el = element('div', { class: 'opt-axis', 'data-axis': id }, [
     element('div', { class: 'opt-axis-head' }, [
-      element('span', { class: 'opt-axis-label', text: label }),
-      readout,
+      element('div', { class: 'opt-axis-title' }, [
+        element('span', { class: 'opt-axis-label', text: label }),
+        readout,
+      ]),
       modeToggle,
     ]),
     minRow.el,
@@ -346,11 +353,17 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
     text: 'Apply alternative',
   });
 
-  resultBox.append(
-    element('div', { class: 'opt-result-top' }, [resultHead, applyButton]),
+  const goalResultWrap = element('div', { class: 'opt-result-goals' }, [
+    element('h4', { class: 'opt-result-subhead', text: 'Goal results' }),
     goalResults,
+  ]);
+
+  resultBox.append(
+    element('span', { class: 'opt-result-kicker', text: 'Result' }),
+    element('div', { class: 'opt-result-top' }, [resultHead, applyButton]),
     breakerLine,
     costLine,
+    goalResultWrap,
     diagnostics,
     element('div', { class: 'opt-alt-row' }, [
       element('span', { class: 'opt-alt-label', text: 'Alternatives' }),
@@ -360,26 +373,46 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
   );
 
   const el = element('div', { class: 'optimizer-content' }, [
-    element('div', { class: 'panel-head' }, [currentBuild, statusEl]),
+    element('div', { class: 'opt-intro' }, [
+      element('span', { class: 'opt-intro-label', text: 'Current builder' }),
+      currentBuild,
+    ]),
     element('div', { class: 'opt-form' }, [
-      element('div', { class: 'opt-row' }, [
-        field('Position', positionSelect),
-        field('Earned breakers', breakersInput),
-      ]),
-      element('fieldset', { class: 'opt-body' }, [
-        element('legend', { text: 'Body range \u2014 set height first' }),
-        element('div', { class: 'opt-axes' }, [
-          axes.height.el,
-          axes.weight.el,
-          axes.wingspan.el,
+      element('section', { class: 'opt-section opt-constraints' }, [
+        element('header', { class: 'opt-section-head' }, [
+          element('h3', { text: 'Constraints' }),
+          element('p', {
+            class: 'opt-section-hint',
+            text: 'Position, earned breakers and body range',
+          }),
         ]),
-        rangeHint,
+        element('div', { class: 'opt-row' }, [
+          field('Position', positionSelect),
+          field('Earned breakers', breakersInput),
+        ]),
+        element('div', { class: 'opt-body' }, [
+          element('div', { class: 'opt-body-head' }, [
+            element('h4', { text: 'Body range \u2014 set height first' }),
+          ]),
+          element('div', { class: 'opt-axes' }, [
+            axes.height.el,
+            axes.weight.el,
+            axes.wingspan.el,
+          ]),
+          rangeHint,
+        ]),
       ]),
-      element('fieldset', { class: 'opt-goals' }, [
-        element('legend', { text: 'Desired attributes \u2014 leave a value blank to skip' }),
+      element('section', { class: 'opt-section opt-goals' }, [
+        element('header', { class: 'opt-section-head' }, [
+          element('h3', { text: 'Goals' }),
+          element('p', {
+            class: 'opt-section-hint',
+            text: 'Desired attributes \u2014 leave a value blank to skip',
+          }),
+        ]),
         goalBoard,
       ]),
-      element('div', { class: 'opt-actions' }, [solveButton]),
+      element('div', { class: 'opt-actions' }, [statusEl, solveButton]),
     ]),
     resultBox,
   ]);
@@ -466,6 +499,9 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
     setPressed(control.anyButton, any);
     setPressed(control.exactButton, exact);
     setPressed(control.rangeButton, ranged);
+    toggleClass(control.el, 'is-any', any);
+    toggleClass(control.el, 'is-exact', exact);
+    toggleClass(control.el, 'is-range', ranged);
 
     setDisabled(control.anyButton, locked);
     setDisabled(control.exactButton, locked);
@@ -817,7 +853,8 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
     toggleClass(resultHead, 'is-miss', !complete);
 
     clear(goalResults);
-    for (const goal of best?.goals ?? []) {
+    const goalList = best?.goals ?? [];
+    for (const goal of goalList) {
       const split = goal.fromBreakers > 0
         ? `${goal.base} base + ${goal.fromBreakers} breaker${goal.fromBreakers === 1 ? '' : 's'}`
         : `${goal.achieved}`;
@@ -827,6 +864,7 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
       });
       goalResults.append(item);
     }
+    setHidden(goalResultWrap, goalList.length === 0);
 
     const used = best?.cost?.breakersUsed ?? 0;
     const budget = build?.breakerBudget ?? getRequest().breakers;

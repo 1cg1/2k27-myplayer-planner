@@ -1,39 +1,91 @@
 /* ==========================================================================
-   Theme tokens, reset and typography
-   Dark console look; discipline accents match the badge palette.
+   Design tokens, reset, typography and shared controls
+   Flat dark analytics theme: solid surfaces, quiet hairlines, one warm accent.
    ========================================================================== */
 
 :root {
-  --bg: #07090d;
-  --panel: #0e1218;
-  --panel-2: #131923;
-  --line: #212a37;
-  --line-soft: #1a2230;
-  --text: #e8eef7;
-  --muted: #8c9bb0;
-  --muted-2: #64718a;
-  --gold: #ffc74d;
-  --gold-soft: rgba(255, 199, 77, 0.14);
-  --danger: #ff5c6c;
-  --ok: #3ddc84;
+  color-scheme: dark;
 
-  --finishing: #35a7ff;
-  --shooting: #39dc65;
-  --playmaking: #ff9a30;
-  --defense: #ff4b60;
-  --rebounding: #b171ff;
-  --physicals: #dfbd5c;
+  /* Surfaces */
+  --bg: #0b0d10;
+  --panel: #12151a;
+  --panel-2: #171b22;
+  --panel-3: #1e232c;
+  --line: #252b35;
+  --line-soft: #1c212a;
+  --line-strong: #343c4a;
 
-  --radius: 14px;
-  --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Text */
+  --text: #e9edf3;
+  --text-soft: #c7ced9;
+  --muted: #a2acbc;
+  --muted-2: #7c8799;
 
-  --attr-value-size: 0.95rem;
-  --attr-cap-size: 0.78rem;
-  --attr-gain-size: 0.74rem;
-  --attr-rung-size: 0.72rem;
-  --attr-name-size: 0.82rem;
+  /* Accent and semantics */
+  --gold: #e8b54a;
+  --gold-hover: #f0c264;
+  --gold-soft: rgba(232, 181, 74, 0.12);
+  --gold-line: rgba(232, 181, 74, 0.34);
+  --gold-wash: rgba(232, 181, 74, 0.05);
+  --on-gold: #17120a;
+  --ok: #4cc38a;
+  --ok-soft: rgba(76, 195, 138, 0.12);
+  --ok-line: rgba(76, 195, 138, 0.34);
+  --danger: #e5646e;
+  --danger-soft: rgba(229, 100, 110, 0.12);
+  --danger-line: rgba(229, 100, 110, 0.34);
+
+  /* Discipline accents (harmonised and desaturated) */
+  --finishing: #5b9cf0;
+  --shooting: #56b88a;
+  --playmaking: #de9150;
+  --defense: #d96b78;
+  --rebounding: #9c86e0;
+  --physicals: #cdb46a;
+
+  /* Badge tiers */
+  --tier-bronze: #b98252;
+  --tier-silver: #a6b2c2;
+  --tier-gold: #e8b54a;
+  --tier-hall: #7ad3b2;
+
+  /* Interaction washes */
+  --hover: rgba(255, 255, 255, 0.028);
+  --active: rgba(255, 255, 255, 0.055);
+  --selection: rgba(232, 181, 74, 0.25);
+  --slider-empty: rgba(255, 255, 255, 0.1);
+  --slider-dead: rgba(0, 0, 0, 0.42);
+
+  /* Spacing (4px scale) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+
+  /* Radius scale */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-pill: 999px;
+
+  /* Type */
+  --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+  --fs-2xs: 11px;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-base: 14px;
+  --fs-md: 15px;
+  --fs-lg: 18px;
+
+  /* Layout */
+  --gutter: 24px;
+  --page-max: 1440px;
 }
 
 * { box-sizing: border-box; }
@@ -41,43 +93,190 @@
 /* Author `display` rules below would otherwise defeat the hidden attribute. */
 [hidden] { display: none !important; }
 
-html, body {
-  margin: 0;
-  padding: 0;
-  background:
-    radial-gradient(1200px 600px at 12% -10%, rgba(53, 167, 255, 0.10), transparent 60%),
-    radial-gradient(900px 500px at 92% 0%, rgba(255, 199, 77, 0.08), transparent 55%),
-    var(--bg);
-  color: var(--text);
-  font-family: var(--font);
-  font-size: 15px;
-  line-height: 1.45;
-  -webkit-font-smoothing: antialiased;
+html {
+  background: var(--bg);
+  scroll-padding-top: 76px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
 }
 
-h2 {
+body {
   margin: 0;
-  font-size: 0.78rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--muted);
-  font-weight: 700;
+  min-height: 100vh;
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--fs-base);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--selection);
+  color: var(--text);
+}
+
+h1, h2, h3, h4, p { margin: 0; }
+
+h2 {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+h3, h4 {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
 }
 
 button {
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
+  padding: 0;
+  border: 0;
   background: none;
-  border: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
 
-button:focus-visible,
-input:focus-visible {
+button:disabled { cursor: not-allowed; }
+
+:where(button, input, select, summary, a):focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
-  border-radius: 8px;
 }
+
+:where(button, input, select, summary, a):focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* --------------------------------------------------------------- form base */
+
+:where(input[type="number"], select) {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+:where(select) {
+  padding-right: 24px;
+  cursor: pointer;
+}
+
+:where(input[type="number"]:hover, select:hover) {
+  border-color: var(--line-strong);
+}
+
+:where(input[type="range"]) {
+  width: 100%;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent, var(--muted));
+  background: transparent;
+  cursor: pointer;
+}
+
+:where(input[type="range"]:disabled) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+:where(input[type="checkbox"]) {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--gold);
+}
+
+/* ----------------------------------------------------------- shared buttons */
+
+.ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.ghost:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--hover);
+  color: var(--text);
+}
+
+.ghost:active:not(:disabled) { background: var(--active); }
+
+.ghost:disabled { opacity: 0.4; }
+
+.primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: var(--gold);
+  color: var(--on-gold);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.12s ease, opacity 0.12s ease;
+}
+
+.primary:hover:not(:disabled) { background: var(--gold-hover); }
+
+.primary:active:not(:disabled) { background: var(--gold); }
+
+.primary:disabled { opacity: 0.4; }
+
+.step {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.step:hover:not(:disabled) {
+  border-color: var(--line);
+  background: var(--panel-3);
+  color: var(--text);
+}
+
+.step:active:not(:disabled) { background: var(--active); }
+
+.step:disabled { opacity: 0.32; }
+
+/* --------------------------------------------------------------- utilities */
 
 .sr-only {
   position: absolute;
@@ -93,16 +292,22 @@ input:focus-visible {
 
 .boot-error {
   max-width: 720px;
-  margin: 48px auto;
-  padding: 16px 20px;
-  border: 1px solid rgba(255, 92, 108, 0.55);
-  border-radius: var(--radius);
-  background: rgba(255, 92, 108, 0.1);
+  margin: 40px auto;
+  padding: 16px 18px;
+  border: 1px solid var(--danger-line);
+  border-radius: var(--r-md);
+  background: var(--danger-soft);
   color: var(--text);
-  font-size: 0.86rem;
+  font-size: var(--fs-base);
   line-height: 1.5;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; }
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
 }

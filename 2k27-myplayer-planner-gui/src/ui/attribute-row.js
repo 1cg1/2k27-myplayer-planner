@@ -43,13 +43,13 @@ export function createAttributeRow({ engine, store, name, index, accent }) {
   const baseLabel = element('span', { class: 'attr-base', hidden: true });
   const gainChip = element('span', { class: 'attr-gain', hidden: true });
 
+  // The lock glyph is drawn in CSS; the button itself stays text-free.
   const lock = element('button', {
     type: 'button',
     class: 'lock-btn',
     'aria-pressed': 'false',
     'aria-label': `Lock ${name}`,
     title: 'Lock this attribute',
-    text: '\u{1F513}',
   });
 
   const stepDown = element('button', {
@@ -89,8 +89,10 @@ export function createAttributeRow({ engine, store, name, index, accent }) {
         baseLabel, gainChip, numberInput, capLabel, capDelta, blockChip,
       ]),
     ]),
-    element('div', { class: 'attr-bar' }, [stepDown, rangeWrap, stepUp]),
-    rungs.el,
+    element('div', { class: 'attr-controls' }, [
+      element('div', { class: 'attr-bar' }, [stepDown, rangeWrap, stepUp]),
+      rungs.el,
+    ]),
   ]);
 
   function render(snapshot, comparison = { deltas: [] }) {
@@ -114,7 +116,6 @@ export function createAttributeRow({ engine, store, name, index, accent }) {
     numberInput.max = String(cap);
     numberInput.disabled = !editable;
 
-    lock.textContent = isLocked ? '\u{1F512}' : '\u{1F513}';
     setPressed(lock, isLocked);
     lock.setAttribute('aria-label', `${isLocked ? 'Unlock' : 'Lock'} ${name}`);
     lock.title = isLocked ? `Unlock ${name}` : `Lock ${name} at ${rating}`;

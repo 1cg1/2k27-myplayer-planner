@@ -1,6 +1,6 @@
 /**
  * Body panel: position picker, height/weight/wingspan controls, and the earned
- * cap breaker budget.
+ * cap breaker budget, laid out as one horizontal builder strip.
  */
 
 import { formatHeight, formatWeight, formatWingspan } from '../format.js';
@@ -129,21 +129,29 @@ export function createBodyPanel({ engine, store }) {
       budgetUsed,
     ]),
     element('div', { class: 'budget-row' }, [budgetInput, releaseButton]),
-    element('p', { class: 'hint' }, [
-      'A breaker adds rating points toward an attribute\'s hard limit (e.g. 70/97 +1 → 71/97); '
-      + 'the limit itself never changes. Click any of the five rungs to spend up to that many; '
-      + 'the slider is frozen while breakers are applied.',
-    ]),
   ]);
   budgetInput.id = 'breaker-budget';
 
+  const hint = element('p', { class: 'hint' }, [
+    'A breaker adds rating points toward an attribute\'s hard limit (e.g. 70/97 +1 → 71/97); '
+    + 'the limit itself never changes. Click any of the five rungs to spend up to that many; '
+    + 'the slider is frozen while breakers are applied.',
+  ]);
+
   const el = element('div', { class: 'body-content' }, [
-    element('div', { class: 'panel-head' }, [element('h2', { text: 'Body' })]),
-    positions,
-    height.el,
-    weight.el,
-    wingspan.el,
-    breakers,
+    element('div', { class: 'panel-head body-head' }, [
+      element('h2', { text: 'Body' }),
+      element('span', { class: 'body-caption', text: 'Position, dimensions and cap breaker budget' }),
+    ]),
+    element('div', { class: 'body-grid' }, [
+      element('div', { class: 'body-field' }, [
+        element('span', { class: 'field-label', text: 'Position' }),
+        positions,
+      ]),
+      element('div', { class: 'body-controls' }, [height.el, weight.el, wingspan.el]),
+      breakers,
+    ]),
+    hint,
   ]);
 
   function paintAxis(control, bodyValue, window, formatValue, stored) {

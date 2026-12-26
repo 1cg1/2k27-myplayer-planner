@@ -1,92 +1,119 @@
 /* ==========================================================================
-   Badge panel: filters, cards, requirement rows, tiers
+   Badge panel: filters, unlock toggle, hairline badge rows and requirement lines
    ========================================================================== */
 
+.badges-panel .panel-head { margin-bottom: var(--s-3); }
+
+.badge-count {
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-bottom: 8px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  padding: 2px;
+  margin-bottom: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--bg);
 }
 
 .filter {
-  padding: 4px 9px;
-  border-radius: 99px;
-  border: 1px solid var(--line);
-  font-size: 0.7rem;
-  font-weight: 700;
+  height: 26px;
+  padding: 0 2px;
+  border-radius: var(--r-sm);
   color: var(--muted);
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.12s ease, color 0.12s ease;
 }
 
+.filter:hover { background: var(--hover); color: var(--text); }
+
 .filter[aria-pressed="true"] {
-  border-color: var(--accent, var(--gold));
-  color: var(--accent, var(--gold));
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--panel-3);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--line-strong), inset 2px 0 0 var(--accent, var(--gold));
 }
 
 .toggle {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 0.72rem;
+  gap: 7px;
+  margin-bottom: 12px;
   color: var(--muted);
-  margin-bottom: 10px;
+  font-size: var(--fs-xs);
   cursor: pointer;
+  user-select: none;
 }
+
+.toggle:hover { color: var(--text); }
+
+/* ------------------------------------------------------------- badge list */
 
 .badge-list {
   display: grid;
-  gap: 6px;
-  max-height: 56vh;
-  overflow-y: auto;
-  padding-right: 2px;
+  min-width: 0;
 }
-
-.badges-panel .badge-list { max-height: none; }
 
 .badge {
+  position: relative;
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: 3px minmax(0, 1fr) auto;
   align-items: start;
-  gap: 9px;
-  padding: 8px 10px;
-  border: 1px solid var(--line-soft);
-  border-radius: 10px;
-  background: #0a0e14;
-  transition: border-color 0.14s ease;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 2px 10px 6px;
+  border-bottom: 1px solid var(--line-soft);
+  transition: background 0.12s ease;
 }
 
-.badge.is-unlocked { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
-
-.badge.is-locked { opacity: 0.62; }
+.badge:first-child { border-top: 1px solid var(--line-soft); }
+.badge:hover { background: var(--hover); }
 
 .badge-shield {
-  width: 8px;
-  height: 26px;
-  border-radius: 4px;
+  align-self: stretch;
+  width: 3px;
+  min-height: 18px;
+  border-radius: 2px;
   background: var(--accent);
   opacity: 0.85;
 }
 
 .badge.is-locked .badge-shield { opacity: 0.3; }
+.badge.is-height-locked .badge-shield { opacity: 0.22; }
 
 .badge-main { min-width: 0; }
 
 .badge-name {
-  font-size: 0.82rem;
-  font-weight: 700;
+  font-size: var(--fs-base);
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* one wrapped row per requirement, never clipped */
+.badge.is-locked .badge-name { color: var(--muted); }
+.badge.is-height-locked .badge-name { color: var(--muted-2); }
+
+/* One wrapped row per requirement, never clipped. */
 .badge-meta {
   display: grid;
-  gap: 1px;
-  margin-top: 2px;
-  font-size: 0.68rem;
-  line-height: 1.35;
+  gap: 2px;
+  margin-top: 4px;
+  font-size: var(--fs-xs);
+  line-height: 1.45;
   color: var(--muted-2);
   white-space: normal;
   overflow: visible;
@@ -95,66 +122,120 @@
 .badge-cost { color: var(--muted-2); }
 
 .badge-next {
-  margin-top: 1px;
-  font-weight: 700;
-  color: var(--muted);
+  color: var(--text-soft);
+  font-weight: 500;
 }
 
-.badge-window { color: var(--danger); font-weight: 700; }
-.badge-window-you { color: var(--muted-2); font-weight: 500; }
+.badge-window { color: var(--danger); font-weight: 500; }
+.badge-window-you { color: var(--muted-2); font-weight: 400; }
 
 .req {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px;
+  min-width: 0;
 }
 
 .req-op {
-  font-size: 0.58rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: var(--fs-2xs);
+  font-weight: 600;
   color: var(--muted-2);
 }
 
-.req-attr { color: var(--text); }
+.req-attr { color: var(--text-soft); }
 .req[data-met="false"] .req-attr { color: var(--muted); }
-.req-min { font-weight: 800; color: var(--text); }
-.req-have { margin-left: auto; white-space: nowrap; }
+
+.req-min {
+  font-family: var(--mono);
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.req-have {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--mono);
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .req[data-met="true"] .req-have { color: var(--ok); }
 .req[data-met="false"] .req-have { color: var(--danger); }
 
-/* the body cannot equip this badge at all */
-.badge.is-height-locked { opacity: 0.5; }
-.badge.is-height-locked .badge-shield { opacity: 0.22; }
-.tier-height { color: var(--danger); }
+/* CSS-drawn met / missed indicators, replacing text glyphs. */
+.req-have::before {
+  content: "";
+  flex: 0 0 auto;
+  display: block;
+}
+
+.req[data-met="true"] .req-have::before {
+  width: 8px;
+  height: 4px;
+  margin-top: -2px;
+  border-left: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+}
+
+.req[data-met="false"] .req-have::before {
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+  clip-path: polygon(
+    20% 0, 50% 30%, 80% 0, 100% 20%, 70% 50%, 100% 80%,
+    80% 100%, 50% 70%, 20% 100%, 0 80%, 30% 50%, 0 20%
+  );
+}
+
+/* --------------------------------------------------------- tier indicator */
 
 .badge-tier {
   display: grid;
-  gap: 2px;
+  gap: 4px;
   justify-items: end;
+  padding-top: 2px;
 }
 
-.pips { display: flex; gap: 2px; }
+.pips {
+  display: flex;
+  gap: 3px;
+}
 
 .pip {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--line);
 }
 
-.pip.on { background: currentColor; box-shadow: 0 0 6px currentColor; }
+.pip.on {
+  background: var(--accent, var(--gold));
+}
 
 .tier-name {
-  font-size: 0.62rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
-.tier-bronze { color: #c98b53; }
-.tier-silver { color: #b9c6d6; }
-.tier-gold { color: #ffc74d; }
-.tier-hall_of_fame { color: #8ef0c6; }
-.tier-locked { color: var(--muted-2); }
+.tier-bronze { color: var(--tier-bronze); }
+.tier-silver { color: var(--tier-silver); }
+.tier-gold { color: var(--tier-gold); }
+.tier-hall_of_fame { color: var(--tier-hall); }
+.tier-locked { color: var(--muted-2); font-weight: 500; }
+.tier-height { color: var(--danger); }
+
+@media (max-width: 1120px) {
+  .filters { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
