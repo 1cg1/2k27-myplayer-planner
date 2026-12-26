@@ -68,6 +68,13 @@
   box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 
+/* The segmented control sits on --bg; in the light theme it reads as a raised
+   white cell with a crisp border. */
+:root[data-theme="light"] .position[aria-pressed="true"] {
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line-strong), var(--control-shadow);
+}
+
 /* ------------------------------------------------------------- dimensions */
 
 .body-controls {

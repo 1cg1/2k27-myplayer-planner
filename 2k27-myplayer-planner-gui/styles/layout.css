@@ -20,8 +20,9 @@
   min-height: 60px;
   margin: 0 calc(-1 * var(--gutter)) var(--s-5);
   padding: 10px var(--gutter);
-  background: var(--bg);
+  background: var(--bar-bg);
   border-bottom: 1px solid var(--line);
+  box-shadow: var(--topbar-shadow);
 }
 
 .brand {
@@ -104,7 +105,7 @@
 .ovr-bar {
   height: 3px;
   border-radius: var(--r-pill);
-  background: var(--line-soft);
+  background: var(--ovr-track);
   overflow: hidden;
 }
 
@@ -187,6 +188,76 @@
   color: var(--gold);
 }
 
+/* Theme toggle: a flat ghost button with a CSS-drawn sun / moon glyph. The
+   dark theme shows the sun (click to go light); the light theme shows the moon
+   (click to go dark). No emoji or image assets are used. */
+.theme-toggle {
+  width: 32px;
+  height: 30px;
+  padding: 0;
+  color: var(--muted);
+}
+
+.theme-toggle:hover:not(:disabled) {
+  border-color: var(--gold-line);
+  background: var(--gold-soft);
+  color: var(--gold);
+}
+
+.theme-toggle-icon {
+  position: relative;
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+}
+
+/* Sun (dark theme): a small core surrounded by eight ray dots. */
+.theme-toggle-icon::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.theme-toggle-icon::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2px;
+  height: 2px;
+  margin: -1px 0 0 -1px;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow:
+    0 -5px 0 0 currentColor,
+    0 5px 0 0 currentColor,
+    -5px 0 0 0 currentColor,
+    5px 0 0 0 currentColor,
+    -3.6px -3.6px 0 0 currentColor,
+    3.6px -3.6px 0 0 currentColor,
+    -3.6px 3.6px 0 0 currentColor,
+    3.6px 3.6px 0 0 currentColor;
+  transition: opacity 0.12s ease;
+}
+
+/* Moon (light theme): a disc whose inset shadow leaves a crescent. */
+:root[data-theme="light"] .theme-toggle-icon::before {
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  background: transparent;
+  box-shadow: inset -3.5px 1.5px 0 0 currentColor;
+}
+
+:root[data-theme="light"] .theme-toggle-icon::after { opacity: 0; }
+
 /* ----------------------------------------------------------------- layout */
 
 .layout {
@@ -213,6 +284,7 @@
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
   background: var(--panel);
+  box-shadow: var(--panel-shadow);
 }
 
 .body-panel { padding: 16px 18px; }
@@ -255,6 +327,8 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+:root[data-theme="light"] .token { border-color: var(--line); }
 
 .token b {
   color: var(--text);

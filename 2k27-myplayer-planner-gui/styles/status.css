@@ -10,7 +10,8 @@
   z-index: 40;
   padding: 8px 0;
   border-top: 1px solid var(--line);
-  background: var(--bg);
+  background: var(--bar-bg);
+  box-shadow: var(--statusbar-shadow);
 }
 
 .statusbar-inner {

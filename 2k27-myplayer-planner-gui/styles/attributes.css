@@ -179,6 +179,8 @@
     color 0.12s ease;
 }
 
+:root[data-theme="light"] .lock-btn { opacity: 0.9; }
+
 .lock-btn::before {
   content: "";
   box-sizing: border-box;
@@ -270,6 +272,8 @@
   cursor: not-allowed;
 }
 
+:root[data-theme="light"] .rating-input:disabled { opacity: 0.68; }
+
 /* ------------------------------------------------------ slider and ticks */
 
 .attr-controls {
@@ -332,8 +336,8 @@
   margin-top: -4px;
   border: 2px solid var(--accent, var(--gold));
   border-radius: 50%;
-  background: var(--panel);
-  box-shadow: none;
+  background: var(--slider-thumb);
+  box-shadow: var(--slider-thumb-shadow);
   transition: transform 0.12s ease;
 }
 
@@ -361,7 +365,8 @@
   height: 12px;
   border: 2px solid var(--accent, var(--gold));
   border-radius: 50%;
-  background: var(--panel);
+  background: var(--slider-thumb);
+  box-shadow: var(--slider-thumb-shadow);
   box-sizing: border-box;
 }
 
@@ -373,6 +378,8 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+:root[data-theme="light"] .rating-range:disabled { opacity: 0.6; }
 
 /* Ceiling tick: the hard limit this body allows. */
 .range-wrap::after {
@@ -388,6 +395,17 @@
   pointer-events: none;
 }
 
+/* On light surfaces the tick is a white marker with a slate outline so it
+   stays legible over the track, the dead zone and every discipline accent. */
+:root[data-theme="light"] .range-wrap::after {
+  width: 2px;
+  height: 10px;
+  border-radius: 1px;
+  background: var(--panel);
+  box-shadow: 0 0 0 1px var(--line-strong);
+  opacity: 1;
+}
+
 /* --------------------------------------------------------------- states */
 
 .attr.is-capped .rating-input { color: var(--gold); }
@@ -398,6 +416,11 @@
 .attr.is-raise-blocked .range-wrap::after { opacity: 0.35; }
 .attr.is-locked .rating-range,
 .attr.is-frozen .rating-range { opacity: 0.45; }
+
+:root[data-theme="light"] .attr.is-raise-blocked .rating-range { opacity: 0.8; }
+:root[data-theme="light"] .attr.is-raise-blocked .range-wrap::after { opacity: 0.55; }
+:root[data-theme="light"] .attr.is-locked .rating-range,
+:root[data-theme="light"] .attr.is-frozen .rating-range { opacity: 0.6; }
 
 /* -------------------------------------------------------- breaker rungs */
 
@@ -412,6 +435,8 @@
   border-radius: var(--r-sm);
   background: var(--bg);
 }
+
+:root[data-theme="light"] .rungs { border-color: var(--line); }
 
 .rung {
   min-width: 28px;
@@ -450,6 +475,10 @@
   background: var(--gold-wash);
   color: var(--muted);
 }
+
+:root[data-theme="light"] .rung:disabled { opacity: 0.75; }
+:root[data-theme="light"] .rung.is-ovr-locked:disabled { opacity: 0.9; }
+:root[data-theme="light"] .rung[aria-pressed="true"]:disabled { opacity: 1; }
 
 /* ------------------------------------------------------------- responsive */
 

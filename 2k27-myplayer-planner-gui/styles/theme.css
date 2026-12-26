@@ -1,6 +1,7 @@
 /* ==========================================================================
    Design tokens, reset, typography and shared controls
-   Flat dark analytics theme: solid surfaces, quiet hairlines, one warm accent.
+   Flat analytics theme: dark is the default base; :root[data-theme="light"]
+   overrides the palette for a light workspace with the same structure.
    ========================================================================== */
 
 :root {
@@ -8,12 +9,21 @@
 
   /* Surfaces */
   --bg: #0b0d10;
+  --bar-bg: #0b0d10;
   --panel: #12151a;
   --panel-2: #171b22;
   --panel-3: #1e232c;
   --line: #252b35;
   --line-soft: #1c212a;
   --line-strong: #343c4a;
+  --field-bg: #0b0d10;
+  --field-line: #252b35;
+  --ovr-track: #1c212a;
+  --pip-off: #252b35;
+  --panel-shadow: none;
+  --control-shadow: none;
+  --topbar-shadow: none;
+  --statusbar-shadow: none;
 
   /* Text */
   --text: #e9edf3;
@@ -55,6 +65,8 @@
   --selection: rgba(232, 181, 74, 0.25);
   --slider-empty: rgba(255, 255, 255, 0.1);
   --slider-dead: rgba(0, 0, 0, 0.42);
+  --slider-thumb: #12151a;
+  --slider-thumb-shadow: none;
 
   /* Spacing (4px scale) */
   --s-1: 4px;
@@ -86,6 +98,74 @@
   /* Layout */
   --gutter: 24px;
   --page-max: 1440px;
+}
+
+/* Light palette. Every token keeps the same name as the dark base, so the
+   panel styles and the JS-driven accents work unchanged in both themes. */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg: #f1f4f8;
+  --bar-bg: #ffffff;
+  --panel: #ffffff;
+  --panel-2: #f7f9fc;
+  --panel-3: #e6ecf3;
+  --line: #d2dbe6;
+  --line-soft: #e4eaf1;
+  --line-strong: #74859b;
+  --field-bg: #ffffff;
+  --field-line: #8492a6;
+  --ovr-track: #d5deea;
+  --pip-off: #7d8ea3;
+  --panel-shadow: 0 1px 2px rgba(15, 23, 42, 0.04),
+    0 12px 28px -22px rgba(15, 23, 42, 0.18);
+  --control-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  --topbar-shadow: 0 1px 10px -8px rgba(15, 23, 42, 0.22);
+  --statusbar-shadow: 0 -1px 10px -8px rgba(15, 23, 42, 0.2);
+
+  /* Text */
+  --text: #14181f;
+  --text-soft: #333d4b;
+  --muted: #4f5b6b;
+  --muted-2: #5f6b7b;
+
+  /* Accent and semantics (darkened for AA contrast on light surfaces) */
+  --gold: #9a5603;
+  --gold-hover: #7f4400;
+  --gold-soft: #f7efe3;
+  --gold-line: #b26a1f;
+  --gold-wash: #fbf7f1;
+  --on-gold: #ffffff;
+  --ok: #18794e;
+  --ok-soft: #e7f4ed;
+  --ok-line: #36865d;
+  --danger: #b42318;
+  --danger-soft: #fbeae8;
+  --danger-line: #c25b4f;
+
+  /* Discipline accents (legible on white and soft-grey surfaces) */
+  --finishing: #1f6fbf;
+  --shooting: #187a55;
+  --playmaking: #b4531b;
+  --defense: #b83245;
+  --rebounding: #6547b8;
+  --physicals: #7a6418;
+
+  /* Badge tiers */
+  --tier-bronze: #8a5524;
+  --tier-silver: #5b6778;
+  --tier-gold: #8f5e00;
+  --tier-hall: #0e736c;
+
+  /* Interaction washes */
+  --hover: rgba(15, 23, 42, 0.04);
+  --active: rgba(15, 23, 42, 0.075);
+  --selection: rgba(154, 86, 3, 0.2);
+  --slider-empty: #e8edf3;
+  --slider-dead: #556173;
+  --slider-thumb: #ffffff;
+  --slider-thumb-shadow: 0 0 0 1px rgba(15, 23, 42, 0.08);
 }
 
 * { box-sizing: border-box; }
@@ -159,9 +239,9 @@ button:disabled { cursor: not-allowed; }
 :where(input[type="number"], select) {
   height: 32px;
   padding: 0 8px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--field-line);
   border-radius: var(--r-sm);
-  background: var(--bg);
+  background: var(--field-bg);
   color: var(--text);
   font: inherit;
   font-size: var(--fs-sm);
@@ -300,6 +380,18 @@ button:disabled { cursor: not-allowed; }
   color: var(--text);
   font-size: var(--fs-base);
   line-height: 1.5;
+}
+
+/* Light surfaces need more solid disabled states than the dark theme's low
+   opacity values give them; a disabled primary becomes a quiet grey control. */
+:root[data-theme="light"] :where(input[type="range"]:disabled) { opacity: 0.6; }
+:root[data-theme="light"] .ghost:disabled { opacity: 0.75; }
+:root[data-theme="light"] .step:disabled { opacity: 0.7; }
+:root[data-theme="light"] .primary:disabled {
+  border-color: var(--line);
+  background: var(--panel-3);
+  color: var(--muted-2);
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {

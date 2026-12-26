@@ -40,16 +40,32 @@ Everything the GUI imports comes from `src/`, `styles/` and the engine folder.
   with one-click apply through `store.loadBuild`.
 - A top-bar **Optimizer** button expands and scrolls to the collapsible optimizer panel. The
   panel starts collapsed; click its summary row or the top-bar button to expand it.
+- Light and dark themes with a top-bar toggle. The first visit follows the system
+  `prefers-color-scheme` preference; clicking the toggle switches themes and remembers the choice
+  in `localStorage` (`myplayer-planner:theme`). An inline script in `<head>` applies the resolved
+  theme before the stylesheet loads, so a reload never flashes the wrong palette. The theme
+  controller follows system changes until the user picks a theme explicitly, syncs across tabs
+  through `storage` events, and keeps the `<meta name="theme-color">` tag in step.
 
 ## Layout and styling
 
-The interface is a flat, dark analytics workspace: solid neutral surfaces, quiet 1px hairlines,
-a single restrained amber accent for OVR / primary actions / focus, and tabular monospaced
-numerals for every rating, height, weight, span and token count. There are no gradients, glows
-or emoji icons; the lock, met / missed requirement and goal-result indicators are drawn with CSS.
+The interface is a flat analytics workspace with dark and light palettes: solid neutral
+surfaces, quiet 1px hairlines, a single restrained amber accent for OVR / primary actions /
+focus, and tabular monospaced numerals for every rating, height, weight, span and token count.
+There are no gradients, glows or emoji icons; the lock, met / missed requirement, goal-result
+and theme-toggle (sun / moon) indicators are drawn with CSS.
 
+- **Themes.** `:root` in [`styles/theme.css`](styles/theme.css) holds the dark base tokens and
+  `:root[data-theme="light"]` overrides every colour token for the light palette (near-white
+  page, white surfaces, darkened amber / ok / danger, desaturated discipline accents, light
+  tier colours and softer shadows). Both blocks set `color-scheme`; the light palette keeps WCAG
+  AA contrast on text and key UI borders. Panel styles read only tokens, and a few light-only
+  rules in `attributes.css`, `body.css`, `badges.css`, `optimizer.css`, `layout.css` and
+  `theme.css` tune disabled / pending / slider-tick states for white surfaces.
 - **Top bar** (sticky, flat, single row): brand, compact OVR stat block (value, bar, detailed
-  line), live body summary, boot status, and a ghost **Optimizer** button.
+  line), live body summary, boot status, the ghost theme toggle (`#theme-toggle`, CSS-drawn
+  sun / moon icon with an accessible label that describes the action) and a ghost **Optimizer**
+  button.
 - **Body strip** (full width above the workspace): Position as a segmented control, compact
   Height / Weight / Wingspan sliders with values and end labels, and the earned cap breaker
   budget on the right. It collapses to stacked rows on narrow screens.
@@ -64,10 +80,16 @@ or emoji icons; the lock, met / missed requirement and goal-result indicators ar
   with the headline, goal results, cost line, **Apply to builder**, diagnostics and alternatives.
 - **Status bar**: slim fixed bottom bar with the status line on the left and a ghost
   **Reset build** button on the right.
-- **Design tokens** live in [`styles/theme.css`](styles/theme.css): surfaces, text levels,
-  semantic and discipline accents, a 4px spacing scale, a 6 / 10 / 14px radius scale, the UI and
-  monospaced font stacks, and focus-visible / reduced-motion rules. Hard-coded colours are not
-  used outside `theme.css`.
+- **Design tokens** live in [`styles/theme.css`](styles/theme.css): dark base values on `:root`,
+  light overrides on `:root[data-theme="light"]` (surfaces, text levels, semantic and discipline
+  accents, field / track / shadow tokens), a 4px spacing scale, a 6 / 10 / 14px radius scale,
+  the UI and monospaced font stacks, and focus-visible / reduced-motion rules. Hard-coded
+  colours are not used outside `theme.css`.
+- **Theme controller** lives in [`src/ui/theme.js`](src/ui/theme.js): `THEME_STORAGE_KEY`,
+  `resolveInitialTheme`, `createThemeController` (`getTheme`, `setTheme`, `toggle`, `cleanup`).
+  It guards every browser global, writes storage only on an explicit toggle / `setTheme`, and
+  degrades to a no-op when the root or toggle button is missing (for example under the test DOM
+  shim). `src/ui/app.js` wires it optionally and cleans it up on remount / unsubscribe.
 
 ## Not included yet
 
@@ -121,7 +143,7 @@ builder. Serve the repository root or the packaged `dist/` folder from the repos
 ## Test
 
 ```bash
-node --test test/store.test.mjs test/ui.test.mjs test/optimizer-panel.test.mjs
+node --test test/store.test.mjs test/ui.test.mjs test/optimizer-panel.test.mjs tests/theme.test.mjs
 # or: npm test
 ```
 
@@ -141,11 +163,20 @@ or error, then solves a real request through the reverse solver (`solveReverse`)
 the cheapest build through `store.loadBuild`, applies a top-K alternative, and checks that
 an impossible request shows diagnostics without an apply action.
 
+`tests/theme.test.mjs` covers the theme controller with small fakes (stored / system / default
+resolution, toggle and `setTheme` persistence, `matchMedia` following only until an explicit
+choice, cross-tab `storage` sync, listener cleanup, no-op safety when elements or storage are
+missing, and `mountPlanner` integration), checks the static theme wiring (light overrides, every
+JS-consumed variable defined in both themes, no hard-coded colours outside `theme.css`,
+`index.html` toggle markup, the early bootstrap script before the stylesheet and the main.js /
+app.css references) and asserts WCAG AA contrast for key light and dark token pairs.
+
 ## Architecture
 
 ```mermaid
 flowchart TD
   A[index.html] --> B[src/main.js]
+  A --> T[early theme bootstrap script]
   B --> C[src/data-source.js]
   C --> D[2k27-myplayer-engine/data tables]
   B --> E[src/engine-adapter.js]
@@ -163,12 +194,14 @@ flowchart TD
   J --> O[Token strip]
   J --> S[Optimizer panel]
   J --> P[Status bar]
+  J --> U[Theme controller]
+  U --> V[#theme-toggle + localStorage + matchMedia]
   S --> Q
 ```
 
 | Path | Role |
 |---|---|
-| [`index.html`](index.html) | static shell and mount points; loads `src/main.js` as a module |
+| [`index.html`](index.html) | static shell, mount points, early theme bootstrap script and `#theme-toggle`; loads `src/main.js` as a module |
 | [`src/main.js`](src/main.js) | loads data, creates the engine, store and optimizer, mounts the GUI |
 | [`src/engine-adapter.js`](src/engine-adapter.js) | **the only** reference to the engine folder |
 | [`src/optimizer-adapter.js`](src/optimizer-adapter.js) | **the only** reference to the optimizer folder |
@@ -189,6 +222,7 @@ flowchart TD
 | [`src/ui/token-strip.js`](src/ui/token-strip.js) | tokens and slots |
 | [`src/ui/optimizer-panel.js`](src/ui/optimizer-panel.js) | body ranges, goals, breakers, solve and apply |
 | [`src/ui/status-bar.js`](src/ui/status-bar.js) | status text and reset |
+| [`src/ui/theme.js`](src/ui/theme.js) | light / dark theme controller, resolution, persistence and cross-tab sync |
 | [`styles/theme.css`](styles/theme.css) | design tokens, reset, typography and shared controls |
 | [`styles/layout.css`](styles/layout.css) | top bar, workspace grid, panels, token strip, responsive rules |
 | [`styles/body.css`](styles/body.css) | horizontal body strip layout |
@@ -198,6 +232,7 @@ flowchart TD
 | [`styles/status.css`](styles/status.css) | fixed status bar |
 | [`styles/app.css`](styles/app.css) | imports the split stylesheets |
 | [`tools/serve.mjs`](tools/serve.mjs) | zero-dependency dev server |
+| [`tests/theme.test.mjs`](tests/theme.test.mjs) | theme controller, static theme wiring and contrast checks |
 
 Each panel follows the same contract:
 

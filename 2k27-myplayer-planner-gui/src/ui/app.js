@@ -10,7 +10,11 @@ import { createBodyPanel } from './body-panel.js';
 import { createOptimizerPanel } from './optimizer-panel.js';
 import { createOvrCard } from './ovr-card.js';
 import { createStatusBar } from './status-bar.js';
+import { createThemeController } from './theme.js';
 import { createTokenStrip } from './token-strip.js';
+
+// One theme controller per document, so remounting never doubles listeners.
+const activeThemeControllers = new WeakMap();
 
 export function mountPlanner({ engine, store, optimizer, document: doc = document }) {
   const byId = (id) => {
@@ -72,8 +76,28 @@ export function mountPlanner({ engine, store, optimizer, document: doc = documen
     });
   }
 
-  const unsubscribe = store.subscribe(render);
+  // Theme switching is presentation-only and optional: when the mount has no
+  // documentElement or #theme-toggle (for example the test DOM shim), the
+  // controller degrades to a no-op. Remounting cleans up the previous one.
+  activeThemeControllers.get(doc)?.cleanup();
+  const themeController = createThemeController({
+    root: doc.documentElement,
+    button: doc.getElementById('theme-toggle'),
+    meta: doc.getElementById('theme-color'),
+  });
+  activeThemeControllers.set(doc, themeController);
+
+  const unsubscribeStore = store.subscribe(render);
   render(store.snapshot());
 
-  return { unsubscribe, render, optimizer: optimizerInstance, optimizerPanel };
+  return {
+    unsubscribe: () => {
+      unsubscribeStore();
+      themeController.cleanup();
+    },
+    render,
+    optimizer: optimizerInstance,
+    optimizerPanel,
+    theme: themeController,
+  };
 }
