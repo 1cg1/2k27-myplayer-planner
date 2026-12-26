@@ -21,6 +21,9 @@ The app runs entirely in the browser as native ES modules. There is no server-si
 - Badge panel with discipline filters, height locks, tier pips and per-requirement met / missed rows.
 - Five-rung cap-breaker chips per attribute, a breaker budget, release-all and pending-99 states.
 - Status line for accepted cascades and rejected edits, plus a reset button.
+- Light and dark themes with a top-bar toggle: follows the system preference until the user
+  chooses, remembers the choice in `localStorage`, syncs across tabs and applies the theme before
+  the stylesheet loads to avoid a flash on reload.
 
 ### Optimizer
 
@@ -111,7 +114,7 @@ Run every suite from the repository root:
 npm test
 ```
 
-This runs the engine unit and truth tests, the optimizer request/solver/focus/contract tests, the GUI store/UI/optimizer-panel tests and the packaging tests. Individual suites are also available:
+This runs the engine unit and truth tests, the optimizer request/solver/focus/contract tests, the GUI store/UI/optimizer-panel/theme tests and the packaging tests. Individual suites are also available:
 
 ```bash
 npm run test:engine
@@ -139,7 +142,7 @@ Everything else is development-only and does not need to be uploaded:
 - Node-only entry points (`2k27-myplayer-engine/node.js`, `2k27-myplayer-optimizer/node.js`)
 - package manifests, README files, `.devcontainer/` and `.github/`
 
-The deploy payload is 62 files and about 3.1 MB, mostly the engine JSON tables (the five JSON files total about 2.8 MB; `body_caps.json` alone is about 2.2 MB).
+The deploy payload is 63 files and about 3.1 MB, mostly the engine JSON tables (the five JSON files total about 2.8 MB; `body_caps.json` alone is about 2.2 MB).
 
 **The sibling directory layout must be preserved.** The GUI imports `../../2k27-myplayer-engine/index.js` and `../../2k27-myplayer-optimizer/index.js`, and fetches engine data through `new URL('../../2k27-myplayer-engine/', import.meta.url)`. Deploying only `2k27-myplayer-planner-gui/` is not enough: the engine is a static import, so the builder does not start without it. The optimizer is loaded lazily, so its absence only disables the optimizer panel, but the packaged output includes both.
 
@@ -219,7 +222,7 @@ The site is served at `https://<owner>.github.io/<repo>/` for a project site (or
 ### Data, state and game rules
 
 - **Static data snapshot.** The engine reads the five checked-in JSON tables in `2k27-myplayer-engine/data/`. Game patches or roster/rating changes require updating those tables and regenerating the truth dataset.
-- **No persistence or sharing.** There is no `localStorage`, autosave, undo history, share-code codec or JSON import/export. Refreshing the page starts a fresh default build; the reset button returns ratings, locks and cap breakers to defaults.
+- **No build persistence or sharing.** Builds are not saved: there is no autosave, undo history, share-code codec or JSON import/export. Refreshing the page starts a fresh default build; the reset button returns ratings, locks and cap breakers to defaults. The only `localStorage` entry is the GUI's light / dark theme preference (`myplayer-planner:theme`).
 - **Badge allocation is not modelled.** The engine computes unlocks, cumulative token costs, token counts and badge slot pools, but choosing which badges to equip, badge synergy/fusions and animations/takeovers are outside the engine. The optimizer API accepts badge and threshold goals, but no takeover/animation data is bundled and the GUI does not expose those fields.
 - **Slot allocation nuance.** `allocateBadgeSlots` intentionally fills the whole 20-slot pool, which can concentrate slots on sparse builds; the GUI displays the live figure from `getAvailableBadgeSlots`, which never invents slots for locked badges.
 - **Floating-point determinism.** Overall scores use compensated addition and half-to-even rounding so results are stable across JavaScript runtimes. Reimplementing the formulas with naive floating-point sums can disagree at the 99 boundary.

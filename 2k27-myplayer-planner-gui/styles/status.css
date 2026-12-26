@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Fixed status bar
+   Fixed status bar: last accepted cascade or rejected edit, plus reset
    ========================================================================== */
 
 .statusbar {
@@ -7,56 +7,50 @@
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 10px 20px;
-  background: rgba(8, 11, 16, 0.94);
-  backdrop-filter: blur(10px);
+  z-index: 40;
+  padding: 8px 0;
   border-top: 1px solid var(--line);
-  z-index: 20;
+  background: var(--bar-bg);
+  box-shadow: var(--statusbar-shadow);
 }
 
 .statusbar-inner {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: var(--s-4);
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
 }
 
 #status {
+  flex: 1 1 auto;
+  min-width: 0;
   margin: 0;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
+  line-height: 1.35;
   color: var(--muted);
-  min-height: 1.2em;
 }
 
 #status[data-tone="error"] { color: var(--danger); }
 #status[data-tone="success"] { color: var(--ok); }
 
-.actions { margin-left: auto; display: flex; gap: 8px; }
-
-.ghost {
-  padding: 8px 14px;
-  border-radius: 9px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  border: 1px solid var(--line);
-  white-space: nowrap;
-  background: var(--panel-2);
-  color: var(--muted);
+.statusbar .actions {
+  flex: 0 0 auto;
+  display: flex;
+  gap: var(--s-2);
+  margin-left: auto;
 }
 
-.ghost:hover {
-  color: var(--text);
-  border-color: #35455c;
-}
+.statusbar .ghost { height: 30px; }
 
-.ghost:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
+@media (max-width: 640px) {
+  .statusbar-inner {
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
 
-@media (max-width: 780px) {
-  .statusbar { padding: 10px 12px; }
-  .statusbar-inner { flex-wrap: wrap; gap: 8px; }
-  .actions { margin-left: 0; width: 100%; }
-  .actions button { flex: 1; }
-  #status { width: 100%; }
+  #status { flex-basis: 100%; }
+  .statusbar .actions { margin-left: 0; width: 100%; }
+  .statusbar .actions button { flex: 1; }
 }

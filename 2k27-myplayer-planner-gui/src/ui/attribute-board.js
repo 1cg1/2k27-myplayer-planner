@@ -1,5 +1,5 @@
 /**
- * The 21-attribute board, grouped by discipline in two dense columns.
+ * The 21-attribute board, grouped by discipline in two aligned columns.
  */
 
 import { DISCIPLINE_ACCENT } from '../constants.js';
@@ -12,6 +12,7 @@ export function createAttributeBoard({ engine, store, tokenStrip }) {
 
   for (const group of engine.getAttributeGroups()) {
     const accent = DISCIPLINE_ACCENT[group.discipline] ?? 'var(--gold)';
+    const rowsWrap = element('div', { class: 'attr-rows' });
     const groupNode = element('section', {
       class: 'attr-group',
       style: `--accent:${accent}`,
@@ -21,12 +22,13 @@ export function createAttributeBoard({ engine, store, tokenStrip }) {
         element('h3', { text: group.discipline }),
         element('span', { class: 'count', text: String(group.attributes.length) }),
       ]),
+      rowsWrap,
     ]);
 
     for (const { name, index } of group.attributes) {
       const row = createAttributeRow({ engine, store, name, index, accent });
       rows[index] = row;
-      groupNode.append(row.el);
+      rowsWrap.append(row.el);
     }
 
     board.append(groupNode);

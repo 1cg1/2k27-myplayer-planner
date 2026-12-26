@@ -1,5 +1,5 @@
 /**
- * Badge panel: discipline filter, unlocked-only toggle, and one card per badge
+ * Badge panel: discipline filter, unlocked-only toggle, and one row per badge
  * explaining its next tier's requirements and whether this body can equip it.
  */
 
@@ -21,7 +21,7 @@ export function createBadgesPanel({ engine, store }) {
   let activeFilter = FILTER_ALL;
   let onlyUnlocked = DEFAULT_UNLOCKED_ONLY;
 
-  const countPill = element('span', { class: 'pill', text: '0 unlocked' });
+  const countBadge = element('span', { class: 'badge-count', text: '0 unlocked' });
   const list = element('div', { class: 'badge-list', 'aria-live': 'polite' });
   const filters = element('div', {
     class: 'filters',
@@ -88,7 +88,7 @@ export function createBadgesPanel({ engine, store }) {
   const el = element('section', { class: 'panel badges-panel' }, [
     element('div', { class: 'panel-head' }, [
       element('h2', { text: 'Badges' }),
-      countPill,
+      countBadge,
     ]),
     filters,
     toggle,
@@ -123,7 +123,7 @@ export function createBadgesPanel({ engine, store }) {
       }));
     }
 
-    // One wrapped row per requirement.
+    // One wrapped row per requirement; the met / missed glyph is drawn in CSS.
     for (const row of entry.requirements) {
       meta.append(element('div', {
         class: 'req',
@@ -136,7 +136,7 @@ export function createBadgesPanel({ engine, store }) {
         element('span', { class: 'req-min', text: String(row.minimum) }),
         element('span', {
           class: 'req-have',
-          text: row.met ? `✓ ${row.have}` : `✗ ${row.have} · need +${row.shortfall}`,
+          text: row.met ? `${row.have}` : `${row.have} · need +${row.shortfall}`,
         }),
       ]));
     }
@@ -186,7 +186,7 @@ export function createBadgesPanel({ engine, store }) {
       if (!hidden) visibleCount++;
     }
 
-    setText(countPill, `${derived.badges.length} unlocked`);
+    setText(countBadge, `${derived.badges.length} unlocked`);
     list.dataset.visible = String(visibleCount);
   }
 
