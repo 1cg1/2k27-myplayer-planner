@@ -47,12 +47,17 @@ const axis = (dom, id) => mount(dom).find(
 
 const ends = (node) => node.findAll((child) => child.classList.contains('opt-axis-end'));
 
-test('position selector exposes Any (best badges), round-trips null, and derives union body windows', () => {
+test('position selector exposes Any (best badges) as default, round-trips null and positions, and derives union body windows', () => {
   const { dom, panel } = setup();
   const select = positionSelect(dom);
 
   const optionTexts = select.children.map((opt) => opt.textContent);
   assert.ok(optionTexts.includes('Any (best badges)'));
+  assert.equal(select.value, 'ANY');
+  assert.equal(panel.getRequest().position, null);
+
+  panel.setRequest({ position: 'PG' });
+  assert.equal(select.value, 'PG');
   assert.equal(panel.getRequest().position, 'PG');
 
   panel.setRequest({ position: null, height: 82 });

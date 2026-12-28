@@ -27,7 +27,7 @@ The app runs entirely in the browser as native ES modules. There is no server-si
 
 ### Optimizer
 
-- Position (specific position or **Any (best badges)**), earned cap breakers (`0..28`) and body axes with **Any / Exact / Range** modes.
+- Position (specific position or **Any (best badges)**, the default), earned cap breakers (`0..28`) and body axes with **Any / Exact / Range** modes.
 - Height-first body cascade: weight and wingspan windows are re-derived from the chosen height (or height range) across the allowed position(s).
 - All 21 attributes as optional goals with `at least`, `exactly` or `at most` modes; a blank value skips that attribute.
 - Returns up to 5 builds ranked by total base rating, then cap breakers used, then live badge slots and badge tokens.

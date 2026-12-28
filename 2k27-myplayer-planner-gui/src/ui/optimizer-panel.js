@@ -253,7 +253,7 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
     { [ANY_POSITION]: 'Any (best badges)' },
     'Optimizer position',
   );
-  positionSelect.value = initial.position;
+  positionSelect.value = ANY_POSITION;
 
   const breakersInput = numberInput(
     Math.min(initial.breakerBudget, engine.RATING_MAX),

@@ -19,9 +19,10 @@ Everything the GUI imports comes from `src/`, `styles/` and the engine folder.
 - Badge panel with discipline filters, unlocked-only toggle, tier pips, height locks and
   per-requirement met / missed rows.
 - Status line for accepted cascades and rejected edits, and a reset button.
-- Optimizer panel: position (a specific position or **Any (best badges)** to search all
-  legal positions and auto-pick the highest badge payout), earned cap breakers, and height /
-  weight / wingspan sliders with an **Any / Exact / Range** toggle per axis. It is wired to
+- Optimizer panel: position (a specific position or **Any (best badges)**, the default, to
+  search all legal positions and auto-pick the highest badge payout by sending
+  `position: null`), earned cap breakers, and height / weight / wingspan sliders with an
+  **Any / Exact / Range** toggle per axis. It is wired to
   the single reverse solver (`optimizer.solveReverse`) and has no solver or fill selector:
   each solve returns up to 5 builds ranked by base total, then cap breakers used, then live
   badge slots and badge tokens. The solve runs on the main thread with a 30-second default

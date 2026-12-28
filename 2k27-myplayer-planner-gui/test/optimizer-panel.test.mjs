@@ -140,7 +140,7 @@ test('the panel has a single reverse-solver form without fill or breaker policy'
   const request = panel.getRequest();
   assert.equal(('fill' in request), false);
   assert.equal(('breakerPolicy' in request), false);
-  assert.equal(request.position, 'PG');
+  assert.equal(request.position, null);
   assert.ok(Array.isArray(request.goals));
 });
 
