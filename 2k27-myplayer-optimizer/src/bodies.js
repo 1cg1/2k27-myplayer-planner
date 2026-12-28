@@ -104,20 +104,43 @@ function goalCoverage(ceilings, goals) {
   return { covered, headroom, missing };
 }
 
+function isPositionSuperset(superset, subset) {
+  for (const position of subset) {
+    if (!superset.includes(position)) return false;
+  }
+  return true;
+}
+
+function sameCeilings(left, right) {
+  for (let index = 0; index < left.length; index++) {
+    if (left[index] !== right[index]) return false;
+  }
+  return true;
+}
+
 /**
  * @param {{engine: object, request: object, maxBodies?: number}} options
  * @returns {{candidates: Array, stats: object}}
  */
 export function enumerateBodies({ engine, request, maxBodies = DEFAULT_MAX_BODY_CANDIDATES }) {
-  const positionOptions = engine.getPositionOptions(request.position);
-  if (!positionOptions) {
+  const anyPosition = request.position === null;
+  const allowedPositions = anyPosition ? engine.POSITIONS : [request.position];
+
+  if (!anyPosition && !engine.getPositionOptions(request.position)) {
     throw new RangeError(`Optimizer request: unknown position ${request.position}`);
   }
 
-  const heights = positionOptions.heights.filter((height) => (
-    !request.height
-    || (height >= request.height.min && height <= request.height.max)
-  ));
+  const heightSet = new Set();
+  for (const position of allowedPositions) {
+    const positionOptions = engine.getPositionOptions(position);
+    if (!positionOptions) continue;
+    for (const height of positionOptions.heights) {
+      if (!request.height || (height >= request.height.min && height <= request.height.max)) {
+        heightSet.add(height);
+      }
+    }
+  }
+  const heights = [...heightSet].sort((left, right) => left - right);
 
   const stats = {
     heights: heights.length,
@@ -134,48 +157,84 @@ export function enumerateBodies({ engine, request, maxBodies = DEFAULT_MAX_BODY_
   const groups = new Map();
 
   for (const heightInches of heights) {
-    const limits = engine.getBodyLimits(request.position, heightInches);
-    if (!limits) continue;
+    const weightSet = new Set();
+    const spanSet = new Set();
 
-    const weightRange = intersect(
-      limits.weight.min,
-      limits.weight.max,
-      request.weight?.min ?? limits.weight.min,
-      request.weight?.max ?? limits.weight.max,
-    );
-    const spanRange = intersect(
-      limits.wingspan.min,
-      limits.wingspan.max,
-      request.wingspan?.min ?? limits.wingspan.min,
-      request.wingspan?.max ?? limits.wingspan.max,
-    );
-    if (!weightRange || !spanRange) continue;
+    for (const position of allowedPositions) {
+      const limits = engine.getBodyLimits(position, heightInches);
+      if (!limits) continue;
 
-    const weights = sampleIntegers(
-      weightRange.min,
-      weightRange.max,
-      limits.weight.default,
-      WEIGHT_SAMPLE_COUNT,
-    );
-    const spans = sampleIntegers(
-      spanRange.min,
-      spanRange.max,
-      limits.wingspan.default,
-      WINGSPAN_SAMPLE_COUNT,
-    );
+      const weightRange = intersect(
+        limits.weight.min,
+        limits.weight.max,
+        request.weight?.min ?? limits.weight.min,
+        request.weight?.max ?? limits.weight.max,
+      );
+      const spanRange = intersect(
+        limits.wingspan.min,
+        limits.wingspan.max,
+        request.wingspan?.min ?? limits.wingspan.min,
+        request.wingspan?.max ?? limits.wingspan.max,
+      );
+      if (!weightRange || !spanRange) continue;
+
+      for (const value of sampleIntegers(
+        weightRange.min,
+        weightRange.max,
+        limits.weight.default,
+        WEIGHT_SAMPLE_COUNT,
+      )) {
+        weightSet.add(value);
+      }
+      for (const value of sampleIntegers(
+        spanRange.min,
+        spanRange.max,
+        limits.wingspan.default,
+        WINGSPAN_SAMPLE_COUNT,
+      )) {
+        spanSet.add(value);
+      }
+    }
+
+    if (weightSet.size === 0 || spanSet.size === 0) continue;
+
+    const weights = [...weightSet].sort((left, right) => left - right);
+    const spans = [...spanSet].sort((left, right) => left - right);
 
     const byCeilings = new Map();
 
     for (const weightPounds of weights) {
       for (const wingspanInches of spans) {
-        const caps = engine.getCaps(
-          request.position,
-          heightInches,
-          weightPounds,
-          wingspanInches,
-        );
-        stats.enumerated += 1;
-        if (!caps.legal) continue;
+        let caps = null;
+        let legalPositions = null;
+
+        if (anyPosition) {
+          legalPositions = [];
+          for (const position of allowedPositions) {
+            const check = engine.getCaps(
+              position,
+              heightInches,
+              weightPounds,
+              wingspanInches,
+            );
+            if (check.legal) {
+              legalPositions.push(position);
+              if (!caps) caps = check;
+            }
+          }
+          stats.enumerated += 1;
+          if (!caps) continue;
+        } else {
+          caps = engine.getCaps(
+            request.position,
+            heightInches,
+            weightPounds,
+            wingspanInches,
+          );
+          stats.enumerated += 1;
+          if (!caps.legal) continue;
+          legalPositions = [request.position];
+        }
 
         caps.ceilings.forEach((value, index) => {
           if (value > stats.maxCeilings[index]) stats.maxCeilings[index] = value;
@@ -189,7 +248,8 @@ export function enumerateBodies({ engine, request, maxBodies = DEFAULT_MAX_BODY_
         }
 
         const candidate = {
-          position: request.position,
+          position: legalPositions[0],
+          legalPositions,
           body: {
             heightInches,
             weightPounds,
@@ -203,7 +263,11 @@ export function enumerateBodies({ engine, request, maxBodies = DEFAULT_MAX_BODY_
         candidate.preferenceScore = preferenceScore(candidate, request);
 
         // Weight often leaves ceilings unchanged; keep the friendliest body.
-        const key = caps.ceilings.join(',');
+        // In Any-position mode also distinguish bodies whose legal position
+        // sets differ so a wider position choice is never lost.
+        const key = anyPosition
+          ? `${caps.ceilings.join(',')}|${legalPositions.join(',')}`
+          : caps.ceilings.join(',');
         const existing = byCeilings.get(key);
         if (!existing) {
           byCeilings.set(key, candidate);
@@ -224,9 +288,16 @@ export function enumerateBodies({ engine, request, maxBodies = DEFAULT_MAX_BODY_
 
     const kept = [];
     for (const candidate of unique) {
-      const dominated = unique.some((other) => (
-        other !== candidate && dominates(other.ceilings, candidate.ceilings)
-      ));
+      const dominated = unique.some((other) => {
+        if (other === candidate) return false;
+        if (!anyPosition) return dominates(other.ceilings, candidate.ceilings);
+        if (!isPositionSuperset(other.legalPositions, candidate.legalPositions)) {
+          return false;
+        }
+        return dominates(other.ceilings, candidate.ceilings)
+          || (sameCeilings(other.ceilings, candidate.ceilings)
+            && other.legalPositions.length > candidate.legalPositions.length);
+      });
       if (dominated) stats.droppedByDominance += 1;
       else kept.push(candidate);
     }
