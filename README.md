@@ -27,10 +27,11 @@ The app runs entirely in the browser as native ES modules. There is no server-si
 
 ### Optimizer
 
-- Position, earned cap breakers (`0..28`) and body axes with **Any / Exact / Range** modes.
-- Height-first body cascade: weight and wingspan windows are re-derived from the chosen height (or height range).
+- Position (specific position or **Any (best badges)**), earned cap breakers (`0..28`) and body axes with **Any / Exact / Range** modes.
+- Height-first body cascade: weight and wingspan windows are re-derived from the chosen height (or height range) across the allowed position(s).
 - All 21 attributes as optional goals with `at least`, `exactly` or `at most` modes; a blank value skips that attribute.
-- Returns up to 5 builds ranked by total base rating, then cap breakers used.
+- Returns up to 5 builds ranked by total base rating, then cap breakers used, then live badge slots and badge tokens.
+- Cross-position badge comparison on every returned build: flags when an identical body and attribute spread earns extra badge slots, badge tokens or discipline gains at another legal position, with one-click **Apply as `<POS>`**.
 - One-click **Apply to builder**, plus alternatives from the returned top-K list.
 - Diagnostics for impossible goals, unavailable badge windows, insufficient cap breakers (with the minimum needed) and bounded searches.
 
@@ -142,7 +143,7 @@ Everything else is development-only and does not need to be uploaded:
 - Node-only entry points (`2k27-myplayer-engine/node.js`, `2k27-myplayer-optimizer/node.js`)
 - package manifests, README files, `.devcontainer/` and `.github/`
 
-The deploy payload is 63 files and about 3.1 MB, mostly the engine JSON tables (the five JSON files total about 2.8 MB; `body_caps.json` alone is about 2.2 MB).
+The deploy payload is 64 files and about 3.1 MB, mostly the engine JSON tables (the five JSON files total about 2.8 MB; `body_caps.json` alone is about 2.2 MB).
 
 **The sibling directory layout must be preserved.** The GUI imports `../../2k27-myplayer-engine/index.js` and `../../2k27-myplayer-optimizer/index.js`, and fetches engine data through `new URL('../../2k27-myplayer-engine/', import.meta.url)`. Deploying only `2k27-myplayer-planner-gui/` is not enough: the engine is a static import, so the builder does not start without it. The optimizer is loaded lazily, so its absence only disables the optimizer panel, but the packaged output includes both.
 
@@ -216,7 +217,7 @@ The site is served at `https://<owner>.github.io/<repo>/` for a project site (or
 - **Main-thread solve.** The optimizer runs synchronously in the browser main thread after painting the busy spinner. A long search can make the page unresponsive for up to the 30-second default time budget. Moving the solve into a Web Worker is still a planned improvement.
 - **Bounded search.** The default solver runs a beam search (beam width 50, automatically retrying at 150 and 500 when a narrow beam finds nothing) and caps work at 8 candidate bodies, 15 archetypes, 64 badge/threshold combinations, 5,000,000 nodes and 30 seconds by default. Results are marked `quality: 'bounded'` and `status: 'feasible'` rather than a guaranteed global optimum. `beamWidth: 0` selects the exhaustive search through the optimizer API, and `diagnostics.boundedBy` reports which cap stopped a search.
 - **Wide body ranges can be slow.** Starting all axes on **Any** searches every legal height, weight and span. Very wide requests may run to the time budget or hit body/beam coverage limits rather than exhaustively checking every body.
-- **GUI exposes a subset of the API.** The panel sends position, body ranges, earned breakers and attribute goals only. Badge goals, declarative thresholds, `bodyPreference`, the top-K `limit` and search options (`beamWidth`, `maxBodies`, `maxNodes`, `timeBudgetMs`, etc.) are available through the optimizer API but are not exposed in the panel; the Node CLI (`tools/optimize.mjs`) calls `solveReverse` with default options. The panel always requests the default top 5 builds, and results are always ranked by base total then cap breakers used.
+- **GUI exposes a subset of the API.** The panel sends position (or `null` for Any), body ranges, earned breakers and attribute goals only. Badge goals, declarative thresholds, `bodyPreference`, the top-K `limit` and search options (`beamWidth`, `maxBodies`, `maxNodes`, `timeBudgetMs`, etc.) are available through the optimizer API but are not exposed in the panel; the Node CLI (`tools/optimize.mjs`) calls `solveReverse` with default options. The panel always requests the default top 5 builds, and results are always ranked by base total, then cap breakers used, then badge slots and tokens.
 - **Historical plans.** Files under `plans/` capture earlier designs (for example fill policies, priority weights and breaker policies). The current implementation exposes a single reverse solver ranked by base total then breakers; those planned options are not part of the current GUI or request schema.
 
 ### Data, state and game rules

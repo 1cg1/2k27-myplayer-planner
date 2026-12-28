@@ -19,12 +19,14 @@ Everything the GUI imports comes from `src/`, `styles/` and the engine folder.
 - Badge panel with discipline filters, unlocked-only toggle, tier pips, height locks and
   per-requirement met / missed rows.
 - Status line for accepted cascades and rejected edits, and a reset button.
-- Optimizer panel: position, earned cap breakers, and height / weight / wingspan sliders with
-  an **Any / Exact / Range** toggle per axis. It is wired to the single reverse solver
-  (`optimizer.solveReverse`) and has no solver or fill selector: each solve returns up to 5
-  builds ranked by base total then cap breakers used. The solve runs on the main thread with a
-  30-second default search budget; clicking **Optimize** marks the button busy with a spinner
-  and **Optimizing…** label (and disables the solve/apply controls) before the solve runs, then
+- Optimizer panel: position (a specific position or **Any (best badges)** to search all
+  legal positions and auto-pick the highest badge payout), earned cap breakers, and height /
+  weight / wingspan sliders with an **Any / Exact / Range** toggle per axis. It is wired to
+  the single reverse solver (`optimizer.solveReverse`) and has no solver or fill selector:
+  each solve returns up to 5 builds ranked by base total, then cap breakers used, then live
+  badge slots and badge tokens. The solve runs on the main thread with a 30-second default
+  search budget; clicking **Optimize** marks the button busy with a spinner and
+  **Optimizing…** label (and disables the solve/apply controls) before the solve runs, then
   clears the busy state when it finishes or errors. The solver widens its beam automatically
   when a narrow beam finds nothing, and when a goal set is impossible with the entered cap
   breakers the status/diagnostic line says how many breakers it needs (or that the search
@@ -33,11 +35,15 @@ Everything the GUI imports comes from `src/`, `styles/` and the engine folder.
   slider; **Range** reveals a second for a minimum and maximum, and the two tracks keep a
   fixed scale so dragging one thumb never rescales or moves the other. Height is set first:
   weight and wingspan stay on Any until a height is chosen, then their legal windows are
-  re-derived from the selected height (or height range). All 21 attributes are listed in two
-  columns with `at least` / `exactly` / `at most` and a value box; a **blank value box means
-  the attribute is not a goal**. Results show the best build's cost (base total, breakers
-  used), search quality, the goal breakdown, and every other top-K build as an alternative,
-  with one-click apply through `store.loadBuild`.
+  re-derived from the selected height (or height range) across the selected position(s). All
+  21 attributes are listed in two columns with `at least` / `exactly` / `at most` and a value
+  box; a **blank value box means the attribute is not a goal**. Results show the best build's
+  cost and badge totals (base total, breakers used, live slots and tokens), a **Same build by
+  position** comparison across every position that legally accepts that exact body (with a
+  highlighted callout when another position earns more badge slots/tokens, per-discipline
+  delta chips, and one-click **Apply as `<POS>`** buttons), search quality, the goal
+  breakdown, and every other top-K build as an alternative, with one-click apply through
+  `store.loadBuild`.
 - A top-bar **Optimizer** button expands and scrolls to the collapsible optimizer panel. The
   panel starts collapsed; click its summary row or the top-bar button to expand it.
 - Light and dark themes with a top-bar toggle. The first visit follows the system
@@ -74,10 +80,12 @@ and theme-toggle (sun / moon) indicators are drawn with CSS.
   column on narrow screens), with hairline-separated rows, a CSS-drawn lock button, a slim flat
   slider with a ceiling tick, and the five breaker rungs as a segmented mini-control.
 - **Optimizer**: the `<details>` summary is a clean panel row with a CSS chevron. The open
-  content is split into **Constraints** (position, earned breakers, three axis cards with
-  Any / Exact / Range and sliders) and **Goals** (two aligned columns of hairline rows), then an
-  action bar with status and the **Optimize** button. Results render on a distinct raised surface
-  with the headline, goal results, cost line, **Apply to builder**, diagnostics and alternatives.
+  content is split into **Constraints** (position or Any, earned breakers, three axis cards
+  with Any / Exact / Range and sliders) and **Goals** (two aligned columns of hairline rows),
+  then an action bar with status and the **Optimize** button. Results render on a distinct
+  raised surface with the headline, cost and badge summary, **Same build by position**
+  comparison (better-position callout, per-discipline slot/token deltas and per-position apply
+  buttons), goal results, **Apply to builder**, diagnostics and alternatives.
 - **Status bar**: slim fixed bottom bar with the status line on the left and a ghost
   **Reset build** button on the right.
 - **Design tokens** live in [`styles/theme.css`](styles/theme.css): dark base values on `:root`,
@@ -143,7 +151,7 @@ builder. Serve the repository root or the packaged `dist/` folder from the repos
 ## Test
 
 ```bash
-node --test test/store.test.mjs test/ui.test.mjs test/optimizer-panel.test.mjs tests/theme.test.mjs
+node --test test/store.test.mjs test/ui.test.mjs test/optimizer-panel.test.mjs tests/theme.test.mjs tests/optimizer-positions.test.mjs
 # or: npm test
 ```
 
@@ -170,6 +178,12 @@ missing, and `mountPlanner` integration), checks the static theme wiring (light 
 JS-consumed variable defined in both themes, no hard-coded colours outside `theme.css`,
 `index.html` toggle markup, the early bootstrap script before the stylesheet and the main.js /
 app.css references) and asserts WCAG AA contrast for key light and dark token pairs.
+
+`tests/optimizer-positions.test.mjs` verifies the **Any (best badges)** position option, union
+body-window derivation across legal positions, the **Same build by position** callout and
+comparison rows for multi-position builds (including applying a better position directly into
+the store), auto-selection in Any-position mode, and hiding the section for single-position
+bodies.
 
 ## Architecture
 
@@ -220,7 +234,7 @@ flowchart TD
 | [`src/ui/ovr-card.js`](src/ui/ovr-card.js) | topbar OVR stat block and body summary |
 | [`src/ui/badges-panel.js`](src/ui/badges-panel.js) | filters and badge cards |
 | [`src/ui/token-strip.js`](src/ui/token-strip.js) | tokens and slots |
-| [`src/ui/optimizer-panel.js`](src/ui/optimizer-panel.js) | body ranges, goals, breakers, solve and apply |
+| [`src/ui/optimizer-panel.js`](src/ui/optimizer-panel.js) | position / Any selector, body ranges, goals, breakers, position badge comparison, solve and apply |
 | [`src/ui/status-bar.js`](src/ui/status-bar.js) | status text and reset |
 | [`src/ui/theme.js`](src/ui/theme.js) | light / dark theme controller, resolution, persistence and cross-tab sync |
 | [`styles/theme.css`](styles/theme.css) | design tokens, reset, typography and shared controls |
@@ -228,11 +242,12 @@ flowchart TD
 | [`styles/body.css`](styles/body.css) | horizontal body strip layout |
 | [`styles/attributes.css`](styles/attributes.css) | discipline grid, attribute rows, slider, lock, rungs |
 | [`styles/badges.css`](styles/badges.css) | filters, badge rows, requirement and tier indicators |
-| [`styles/optimizer.css`](styles/optimizer.css) | collapsible summary, constraints, goals, results |
+| [`styles/optimizer.css`](styles/optimizer.css) | collapsible summary, constraints, goals, results and position comparison |
 | [`styles/status.css`](styles/status.css) | fixed status bar |
 | [`styles/app.css`](styles/app.css) | imports the split stylesheets |
 | [`tools/serve.mjs`](tools/serve.mjs) | zero-dependency dev server |
 | [`tests/theme.test.mjs`](tests/theme.test.mjs) | theme controller, static theme wiring and contrast checks |
+| [`tests/optimizer-positions.test.mjs`](tests/optimizer-positions.test.mjs) | Any-position selection and cross-position badge comparison panel tests |
 
 Each panel follows the same contract:
 

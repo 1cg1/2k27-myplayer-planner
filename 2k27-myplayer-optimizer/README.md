@@ -88,7 +88,7 @@ console.log(result.best.cost); // { baseTotal, breakersUsed }
 
 | Field | Meaning |
 |---|---|
-| `position` | Required, one of the engine positions. |
+| `position` | One of the engine positions, or `null` to search every legal position and auto-pick the position with the best badge slots/tokens. Defaults to `'PG'` when omitted. |
 | `height` | `{ minInches, maxInches }`, an integer, or `null` for the full legal range. |
 | `weight` | `{ minPounds, maxPounds }`, an integer, or `null`. Requires a height. |
 | `wingspan` | `{ minInches, maxInches }`, an integer, or `null`. Requires a height. |
@@ -129,12 +129,37 @@ Any axis set to `null` searches its whole legal window. With a `null` height,
     badges,      // desired badge tiers with met + requirements
     thresholds,  // desired thresholds with met
     unlockedBadges,
+    badgeSummary,// base-build tokens, tokenTotal, liveSlots, liveSlotTotal, allocatedSlots, baseBadgeCounts
+    positions,   // cross-position badge comparison for this exact body + base ratings
     validation,  // { isLegal, hits99, issues }
   }],
   best,          // builds[0] or null
   diagnostics,   // quality, reason, suggestions, minBreakersNeeded, boundedBy, attempts, counters, elapsedMs
 }
 ```
+
+### Cross-position badge comparison (`src/reverse/positions.js`)
+
+In the engine, ceilings, tethers, Overall scores, cap-breaker ladders and
+unlocked badge tiers depend only on body dimensions and ratings, whereas badge
+tokens and badge slots also depend on position. Every returned build is
+therefore evaluated across every position that legally accepts its exact body
+and base ratings:
+
+* `badgeSummary` reports the active position's `tokens`, `tokenTotal`,
+  `liveSlots`, `liveSlotTotal`, `allocatedSlots`, `allocatedSlotTotal` and
+  `baseBadgeCounts`.
+* `positions` reports `current`, `requested`, `best`, `bestPositions`,
+  `legalCount`, `hasBetterPosition`, `hasDisciplineTradeoffs`,
+  `hasDifferences`, and a best-first `options` array with per-position totals
+  and per-discipline `liveSlotDelta` / `tokenDelta` relative to `current`.
+* Legal positions are ranked by `liveSlotTotal` descending, then `tokenTotal`
+  descending, keeping `requested` ahead on an exact total tie.
+* When `position` is `null` (**Any**), body enumeration searches the union of
+  legal bodies across all positions and each returned build automatically sets
+  `build.position` to `positions.best`. When a specific `position` is
+  requested, `build.position` stays at that position while `positions` flags
+  any legal position that earns more slots, more tokens or discipline gains.
 
 `diagnostics.boundedBy` lists what capped the search (`beam`, `time-budget`,
 `node-budget`, `archetypes`, `combinations`, `bodies`) and `diagnostics.attempts`
@@ -160,7 +185,8 @@ the requested cap-breaker count is too low and a higher count is reachable.
    overlay, goals, badges, thresholds and `validateBuild`. Invalid builds are
    never returned.
 5. **Ranking.** Builds are deduped by body + base vector and ranked by
-   `baseTotal`, then `breakersUsed`, then deterministic tie-breakers.
+   `baseTotal`, then `breakersUsed`, then `liveSlotTotal` descending, then
+   `tokenTotal` descending, then deterministic tie-breakers.
 
 The default beam mode is fast in the browser and reports `quality: 'bounded'`.
 When a beam is truncated and finds nothing, the solver automatically retries at
@@ -237,7 +263,7 @@ The CLI runs `solveReverse` and writes the result JSON to stdout.
 ## Tests
 
 ```bash
-node --test test/contract.test.mjs test/focus.test.mjs test/request.test.mjs test/solver.test.mjs tests/reverse-solver.test.mjs
+node --test test/contract.test.mjs test/focus.test.mjs test/request.test.mjs test/solver.test.mjs tests/reverse-solver.test.mjs tests/position-badges.test.mjs
 # or: npm test
 ```
 
@@ -254,6 +280,11 @@ node --test test/contract.test.mjs test/focus.test.mjs test/request.test.mjs tes
   cascades, badges on the effective vector, exact and at-most goals, top-K
   ranking, determinism, the pluggable threshold hook, infeasible diagnostics,
   exhaustive mode and the browser budget.
+* `tests/position-badges.test.mjs` — `position: null` (Any) request
+  normalisation and body union enumeration, cross-position badge slot/token
+  evaluation (`evaluateBuildPositions`), discipline trade-off reporting,
+  equal-cost badge tie-breaking and store round-trips when applying a better
+  position.
 
 ## Deliberate limitations
 
@@ -262,8 +293,10 @@ node --test test/contract.test.mjs test/focus.test.mjs test/request.test.mjs tes
   `beamWidth: 0` explicitly for the exhaustive branch-and-bound.
 * Takeovers and animations have no engine data yet. They can be supplied through
   the declarative `thresholds` hook or a `thresholdEvaluator` callback.
-* Badge-tier goals are supported on the effective vector, but token/slot
-  maximisation is not an objective.
+* Badge-tier goals are supported on the effective vector, and cross-position
+  badge slots/tokens are evaluated on every returned build (auto-selected for
+  `position: null` and used as an equal-cost tie-breaker), while total base
+  rating remains the primary cost objective.
 * The GUI runs the solve synchronously on the main thread, so the Optimize
   spinner is marked busy before the solve starts and the browser repaints once
   the solve returns. A Web Worker is a later pass for keeping the animation

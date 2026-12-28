@@ -13,6 +13,7 @@ import {
   scoreForOverall,
   termRange,
 } from './options.js';
+import { evaluateBuildPositions } from './positions.js';
 
 const now = () => (
   typeof performance !== 'undefined' && typeof performance.now === 'function'
@@ -69,7 +70,10 @@ export function propagateDomains(lower, upper, rules, ceilings, ratingMin) {
   return true;
 }
 
-/** Deterministic ranking: base total, breakers, raw score, body, base vector. */
+/**
+ * Deterministic ranking: base total, breakers, live badge slots, badge tokens,
+ * raw score, body, base vector, breaker counts, position.
+ */
 export function compareRecords(left, right) {
   if (left.cost.baseTotal !== right.cost.baseTotal) {
     return left.cost.baseTotal - right.cost.baseTotal;
@@ -77,6 +81,19 @@ export function compareRecords(left, right) {
   if (left.cost.breakersUsed !== right.cost.breakersUsed) {
     return left.cost.breakersUsed - right.cost.breakersUsed;
   }
+
+  const leftLiveSlots = left.badgeSummary?.liveSlotTotal ?? 0;
+  const rightLiveSlots = right.badgeSummary?.liveSlotTotal ?? 0;
+  if (leftLiveSlots !== rightLiveSlots) {
+    return rightLiveSlots - leftLiveSlots;
+  }
+
+  const leftTokens = left.badgeSummary?.tokenTotal ?? 0;
+  const rightTokens = right.badgeSummary?.tokenTotal ?? 0;
+  if (leftTokens !== rightTokens) {
+    return rightTokens - leftTokens;
+  }
+
   if (left.ovr.rawScore !== right.ovr.rawScore) {
     return left.ovr.rawScore - right.ovr.rawScore;
   }
@@ -105,7 +122,9 @@ export function compareRecords(left, right) {
     if (leftCount !== rightCount) return leftCount - rightCount;
   }
 
-  return 0;
+  return String(left.build.position ?? '').localeCompare(
+    String(right.build.position ?? ''),
+  );
 }
 
 /** Bounded top-K list with dedupe by body + base vector. */
@@ -189,13 +208,29 @@ export function evaluateBuildRecord({
   assumedArchetype = null,
 }) {
   const heightInches = body.heightInches;
-  const caps = engine.getCaps(
-    request.position,
-    heightInches,
-    body.weightPounds,
-    body.wingspanInches,
-  );
-  if (!caps.legal) return null;
+  let caps = null;
+  if (request.position !== null) {
+    caps = engine.getCaps(
+      request.position,
+      heightInches,
+      body.weightPounds,
+      body.wingspanInches,
+    );
+  } else {
+    for (const position of engine.POSITIONS) {
+      const candidate = engine.getCaps(
+        position,
+        heightInches,
+        body.weightPounds,
+        body.wingspanInches,
+      );
+      if (candidate.legal) {
+        caps = candidate;
+        break;
+      }
+    }
+  }
+  if (!caps || !caps.legal) return null;
   const ceilings = caps.ceilings;
 
   const tethered = engine.applyTethers(base, { heightInches, ceilings });
@@ -266,8 +301,17 @@ export function evaluateBuildRecord({
   const used = counts.reduce((total, value) => total + value, 0);
   if (used > request.breakers) return null;
 
+  const positionInfo = evaluateBuildPositions({
+    engine,
+    body,
+    ratings: base,
+    requestedPosition: request.position,
+  });
+  if (!positionInfo) return null;
+  const chosenPosition = positionInfo.selectedPosition;
+
   const validation = engine.validateBuild({
-    position: request.position,
+    position: chosenPosition,
     body,
     attributes: base,
     requireOverall99: true,
@@ -311,7 +355,7 @@ export function evaluateBuildRecord({
 
   return {
     build: {
-      position: request.position,
+      position: chosenPosition,
       body: { ...body },
       ratings: base.slice(),
       rungGains: ladderInfo.ladders.map((ladder, index) => ladder.slice(0, counts[index])),
@@ -336,6 +380,8 @@ export function evaluateBuildRecord({
     badges,
     thresholds,
     unlockedBadges,
+    badgeSummary: positionInfo.badgeSummary,
+    positions: positionInfo.positions,
     validation: {
       isLegal: validation.isLegal,
       hits99: validation.hits99,

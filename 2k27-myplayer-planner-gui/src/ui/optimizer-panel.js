@@ -16,10 +16,23 @@
  */
 
 import { DISCIPLINE_ACCENT } from '../constants.js';
-import { formatHeight, formatWeight, formatWingspan } from '../format.js';
+import {
+  formatHeight, formatSigned, formatWeight, formatWingspan,
+} from '../format.js';
 import {
   clear, element, setDisabled, setHidden, setPressed, setText, toggleClass,
 } from './dom.js';
+
+const ANY_POSITION = 'ANY';
+
+const DISCIPLINE_SHORT = Object.freeze({
+  Finishing: 'Fin',
+  Shooting: 'Sht',
+  Playmaking: 'Ply',
+  Defense: 'Def',
+  Rebounding: 'Reb',
+  Physicals: 'Phy',
+});
 
 const MODE_LABEL = Object.freeze({
   atLeast: 'At least',
@@ -86,6 +99,34 @@ function numberInput(value, min, max, ariaLabel) {
 /** `6'3"` when exact, `6'0"–6'6"` when the two ends differ. */
 function rangeText(low, high, format) {
   return low === high ? format(low) : `${format(low)}\u2013${format(high)}`;
+}
+
+function plural(count, singular, pluralForm = `${singular}s`) {
+  return Math.abs(count) === 1 ? singular : pluralForm;
+}
+
+/** `+1 slot, +2 tokens` / `−1 token` / empty string when both are zero. */
+function formatBadgeDelta(liveSlotDelta, tokenDelta) {
+  const parts = [];
+  if (liveSlotDelta !== 0) {
+    parts.push(`${formatSigned(liveSlotDelta)} ${plural(liveSlotDelta, 'slot')}`);
+  }
+  if (tokenDelta !== 0) {
+    parts.push(`${formatSigned(tokenDelta)} ${plural(tokenDelta, 'token')}`);
+  }
+  return parts.join(', ');
+}
+
+/** `Defense +1 slot, +1 tok` / `Playmaking +1 tok`. */
+function formatDisciplineDelta(delta) {
+  const parts = [];
+  if (delta.liveSlotDelta !== 0) {
+    parts.push(`${formatSigned(delta.liveSlotDelta)} ${plural(delta.liveSlotDelta, 'slot')}`);
+  }
+  if (delta.tokenDelta !== 0) {
+    parts.push(`${formatSigned(delta.tokenDelta)} tok`);
+  }
+  return `${delta.discipline} ${parts.join(', ')}`;
 }
 
 /**
@@ -207,7 +248,11 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
 
   /* --------------------------------------------------------------- controls */
 
-  const positionSelect = selectFrom(engine.POSITIONS, {}, 'Optimizer position');
+  const positionSelect = selectFrom(
+    [ANY_POSITION, ...engine.POSITIONS],
+    { [ANY_POSITION]: 'Any (best badges)' },
+    'Optimizer position',
+  );
   positionSelect.value = initial.position;
 
   const breakersInput = numberInput(
@@ -358,11 +403,33 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
     goalResults,
   ]);
 
+  const positionsNote = element('p', { class: 'opt-positions-note' });
+  const positionsCalloutText = element('span', { class: 'opt-pos-callout-text' });
+  const positionsCalloutApply = element('button', {
+    type: 'button',
+    class: 'ghost opt-pos-callout-apply',
+    text: 'Apply position',
+  });
+  const positionsCallout = element('div', { class: 'opt-pos-callout', hidden: true }, [
+    positionsCalloutText,
+    positionsCalloutApply,
+  ]);
+  const positionsList = element('ul', { class: 'opt-pos-list' });
+  const positionsWrap = element('div', { class: 'opt-positions', hidden: true }, [
+    element('div', { class: 'opt-positions-head' }, [
+      element('h4', { class: 'opt-result-subhead', text: 'Same build by position' }),
+      positionsNote,
+    ]),
+    positionsCallout,
+    positionsList,
+  ]);
+
   resultBox.append(
     element('span', { class: 'opt-result-kicker', text: 'Result' }),
     element('div', { class: 'opt-result-top' }, [resultHead, applyButton]),
     breakerLine,
     costLine,
+    positionsWrap,
     goalResultWrap,
     diagnostics,
     element('div', { class: 'opt-alt-row' }, [
@@ -383,7 +450,7 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
           element('h3', { text: 'Constraints' }),
           element('p', {
             class: 'opt-section-hint',
-            text: 'Position, earned breakers and body range',
+            text: 'Position (or Any for best badges), earned breakers and body range',
           }),
         ]),
         element('div', { class: 'opt-row' }, [
@@ -419,12 +486,57 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
 
   /* --------------------------------------------------------- axis plumbing */
 
+  function isAnyPosition() {
+    return positionSelect.value === ANY_POSITION;
+  }
+
+  function selectedPositions() {
+    if (isAnyPosition()) return engine.POSITIONS;
+    const fallback = store.getState().position;
+    const position = engine.POSITIONS.includes(positionSelect.value)
+      ? positionSelect.value
+      : fallback;
+    return [position];
+  }
+
   function positionOptions() {
+    if (isAnyPosition()) {
+      const all = engine.POSITIONS
+        .map((position) => engine.getPositionOptions(position))
+        .filter(Boolean);
+      const heights = [...new Set(all.flatMap((entry) => entry.heights))]
+        .sort((left, right) => left - right);
+      return {
+        position: null,
+        heights,
+        minHeightInches: heights[0],
+        maxHeightInches: heights[heights.length - 1],
+        defaultHeightInches: store.getState().body.heightInches,
+      };
+    }
+
     const fallback = store.getState().position;
     const position = engine.POSITIONS.includes(positionSelect.value)
       ? positionSelect.value
       : fallback;
     return engine.getPositionOptions(position) ?? engine.getPositionOptions(fallback);
+  }
+
+  function unionBodyLimits(heightInches, positions = selectedPositions()) {
+    const rows = positions
+      .map((position) => engine.getBodyLimits(position, heightInches))
+      .filter(Boolean);
+    if (rows.length === 0) return null;
+    return {
+      weight: {
+        min: Math.min(...rows.map((row) => row.weight.min)),
+        max: Math.max(...rows.map((row) => row.weight.max)),
+      },
+      wingspan: {
+        min: Math.min(...rows.map((row) => row.wingspan.min)),
+        max: Math.max(...rows.map((row) => row.wingspan.max)),
+      },
+    };
   }
 
   function syncHeightMode() {
@@ -437,11 +549,13 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
 
   /**
    * Height decides the body rows. Weight and wingspan windows are the union of
-   * every legal window across the selected heights; the optimizer intersects
-   * each body with its own window, so the union is the right slider bound.
+   * every legal window across the selected heights and positions; the
+   * optimizer intersects each body with its own window, so the union is the
+   * right slider bound.
    */
   function deriveWindows() {
     const options = positionOptions();
+    const positions = selectedPositions();
     const height = axisState.height;
     const allHeights = options.heights ?? [];
     let heights = allHeights;
@@ -453,9 +567,14 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
       heights = allHeights.filter((value) => value >= lowHeight && value <= highHeight);
     }
 
-    const rows = (heights.length > 0 ? heights : [options.defaultHeightInches])
-      .map((value) => engine.getBodyLimits(positionSelect.value, value))
-      .filter(Boolean);
+    const targetHeights = heights.length > 0 ? heights : [options.defaultHeightInches];
+    const rows = [];
+    for (const position of positions) {
+      for (const value of targetHeights) {
+        const limits = engine.getBodyLimits(position, value);
+        if (limits) rows.push(limits);
+      }
+    }
 
     windows = {
       height: { min: options.minHeightInches, max: options.maxHeightInches },
@@ -552,6 +671,7 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
 
   function updateRangeHint() {
     const options = positionOptions();
+    const anyPos = isAnyPosition();
     const height = axisState.height;
     const weight = axisState.weight;
     const wingspan = axisState.wingspan;
@@ -559,17 +679,20 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
     if (height.mode === 'any') {
       setText(
         rangeHint,
-        'Any body \u2014 the optimizer searches every legal height, weight and span'
-        + ` (${formatHeight(options.minHeightInches)}\u2013${formatHeight(options.maxHeightInches)}`
-        + ` at ${positionSelect.value})`,
+        anyPos
+          ? 'Any position & body \u2014 the optimizer searches every legal position and picks the best badge payout'
+            + ` (${formatHeight(options.minHeightInches)}\u2013${formatHeight(options.maxHeightInches)})`
+          : 'Any body \u2014 the optimizer searches every legal height, weight and span'
+            + ` (${formatHeight(options.minHeightInches)}\u2013${formatHeight(options.maxHeightInches)}`
+            + ` at ${positionSelect.value})`,
       );
       return;
     }
 
     const lowHeight = Math.min(height.low, height.high);
     const highHeight = Math.max(height.low, height.high);
-    const atLow = engine.getBodyLimits(positionSelect.value, lowHeight);
-    const atHigh = engine.getBodyLimits(positionSelect.value, highHeight);
+    const atLow = unionBodyLimits(lowHeight);
+    const atHigh = unionBodyLimits(highHeight);
     const weightText = weight.mode === 'any'
       ? 'any weight'
       : rangeText(weight.low, weight.high, formatWeight);
@@ -580,6 +703,18 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
     let text = `${rangeText(lowHeight, highHeight, formatHeight)}`
       + ` \u00b7 ${weightText}`
       + ` \u00b7 ${spanText}`;
+
+    if (anyPos) {
+      const legalPos = engine.POSITIONS.filter((position) => {
+        const posOpts = engine.getPositionOptions(position);
+        return posOpts?.heights?.some(
+          (value) => value >= lowHeight && value <= highHeight,
+        );
+      });
+      if (legalPos.length > 0) {
+        text += ` \u00b7 positions: ${legalPos.join(', ')}`;
+      }
+    }
 
     if (atLow) {
       text += ` \u00b7 legal at ${formatHeight(lowHeight)}: `
@@ -751,7 +886,7 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
     const wingspan = height ? axisSelection('wingspan') : null;
 
     return {
-      position: positionSelect.value,
+      position: isAnyPosition() ? null : positionSelect.value,
       height: height ? { minInches: height.min, maxInches: height.max } : null,
       weight: weight ? { minPounds: weight.min, maxPounds: weight.max } : null,
       wingspan: wingspan ? { minInches: wingspan.min, maxInches: wingspan.max } : null,
@@ -771,8 +906,12 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
   }
 
   function setRequest(request = {}) {
-    if (engine.POSITIONS.includes(request.position)) {
-      positionSelect.value = request.position;
+    if (Object.hasOwn(request, 'position')) {
+      if (request.position === null) {
+        positionSelect.value = ANY_POSITION;
+      } else if (engine.POSITIONS.includes(request.position)) {
+        positionSelect.value = request.position;
+      }
     }
 
     if (Object.hasOwn(request, 'height')) {
@@ -819,11 +958,185 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
 
   /** Label for a reverse-solver top-K build, ranked by base total then breakers. */
   function reverseAltLabel(record, index) {
-    const { body } = record.build;
-    return `#${index + 1} ${formatHeight(body.heightInches)} `
+    const { body, position } = record.build;
+    const slots = record.badgeSummary?.liveSlotTotal;
+    const tokens = record.badgeSummary?.tokenTotal;
+    const badgeBit = Number.isInteger(slots) && Number.isInteger(tokens)
+      ? ` \u00b7 ${slots} slots \u00b7 ${tokens} tok`
+      : '';
+    const betterBit = record.positions?.hasBetterPosition
+      ? ` (best: ${record.positions.best})`
+      : '';
+    return `#${index + 1} ${position} ${formatHeight(body.heightInches)} `
       + `${formatWeight(body.weightPounds)} \u00b7 ${formatWingspan(body.wingspanInches)} span `
       + `\u00b7 ${record.ovr?.overall ?? '?'} OVR \u00b7 base ${record.cost.baseTotal} `
-      + `\u00b7 ${record.cost.breakersUsed} bk`;
+      + `\u00b7 ${record.cost.breakersUsed} bk${badgeBit}${betterBit}`;
+  }
+
+  function renderPositionComparison(best) {
+    const build = best?.build ?? null;
+    const positions = best?.positions ?? null;
+    const options = positions?.options ?? [];
+    const show = Boolean(build && positions && options.length > 1);
+
+    setHidden(positionsWrap, !show);
+    clear(positionsList);
+
+    if (!show) {
+      setHidden(positionsCallout, true);
+      setDisabled(positionsCalloutApply, true);
+      return;
+    }
+
+    const bestOption = options.find((entry) => entry.position === positions.best) ?? options[0];
+    const legalLabels = options.map((entry) => entry.position).join(', ');
+
+    if (positions.hasBetterPosition && bestOption) {
+      const totalDelta = formatBadgeDelta(bestOption.liveSlotDelta, bestOption.tokenDelta);
+      const discSummary = bestOption.disciplineDeltas.length > 0
+        ? ` (${bestOption.disciplineDeltas.map(formatDisciplineDelta).join('; ')})`
+        : '';
+      setText(
+        positionsNote,
+        `${positions.best} earns more badges for this identical build`,
+      );
+      setText(
+        positionsCalloutText,
+        `Better at ${positions.best}: ${totalDelta}${discSummary}`,
+      );
+      setText(positionsCalloutApply, `Apply as ${positions.best}`);
+      positionsCalloutApply.dataset.position = positions.best;
+      setDisabled(positionsCalloutApply, state.solving);
+      setHidden(positionsCallout, false);
+    } else {
+      setHidden(positionsCallout, true);
+      setDisabled(positionsCalloutApply, true);
+      if (positions.requested === null && positions.hasDifferences) {
+        const tiedBest = positions.bestPositions.length > 1
+          ? ` (tied with ${positions.bestPositions.filter((pos) => pos !== positions.current).join(', ')})`
+          : '';
+        setText(
+          positionsNote,
+          `${positions.current} auto-selected for best badge payout${tiedBest}`
+          + (positions.hasDisciplineTradeoffs ? ' \u00b7 discipline trade-offs below' : ''),
+        );
+      } else if (positions.hasDisciplineTradeoffs) {
+        setText(
+          positionsNote,
+          `Same total badges across positions \u00b7 discipline trade-offs across ${legalLabels}`,
+        );
+      } else if (positions.hasDifferences) {
+        setText(
+          positionsNote,
+          `${positions.current} already has the top badge payout across ${legalLabels}`,
+        );
+      } else {
+        setText(
+          positionsNote,
+          `Identical badge slots and tokens across ${legalLabels}`,
+        );
+      }
+    }
+
+    for (const option of options) {
+      const tags = [];
+      if (option.isBest && positions.hasDifferences) {
+        tags.push(element('span', { class: 'opt-pos-tag is-best', text: 'Best' }));
+      }
+      if (option.isCurrent) {
+        tags.push(element('span', { class: 'opt-pos-tag is-current', text: 'Selected' }));
+      }
+
+      const totalsChildren = [
+        element('span', {
+          class: 'opt-pos-counts',
+          text: `${option.liveSlotTotal} ${plural(option.liveSlotTotal, 'slot')} \u00b7 `
+            + `${option.tokenTotal} ${plural(option.tokenTotal, 'token')}`,
+        }),
+      ];
+
+      if (!option.isCurrent && (option.liveSlotDelta !== 0 || option.tokenDelta !== 0)) {
+        const deltaTone = option.gainsMoreTotal ? 'is-up' : 'is-down';
+        totalsChildren.push(element('span', {
+          class: `opt-pos-delta ${deltaTone}`,
+          text: `(${formatBadgeDelta(option.liveSlotDelta, option.tokenDelta)})`,
+        }));
+      }
+
+      const diffChildren = [];
+      if (option.isCurrent) {
+        engine.DISCIPLINES.forEach((discipline, index) => {
+          const slots = option.liveSlots[index] ?? 0;
+          const tokens = option.tokens[index] ?? 0;
+          if (slots === 0 && tokens === 0) return;
+          const accent = DISCIPLINE_ACCENT[discipline] ?? 'var(--gold)';
+          diffChildren.push(element('span', {
+            class: 'opt-pos-chip',
+            style: `--accent:${accent}`,
+            title: `${discipline}: ${slots} ${plural(slots, 'slot')}, ${tokens} ${plural(tokens, 'token')}`,
+          }, [
+            element('span', { class: 'dot' }),
+            `${DISCIPLINE_SHORT[discipline] ?? discipline} ${slots}s/${tokens}t`,
+          ]));
+        });
+      } else if (option.disciplineDeltas.length > 0) {
+        for (const delta of option.disciplineDeltas) {
+          const accent = DISCIPLINE_ACCENT[delta.discipline] ?? 'var(--gold)';
+          const up = delta.liveSlotDelta > 0 || (delta.liveSlotDelta === 0 && delta.tokenDelta > 0);
+          const down = delta.liveSlotDelta < 0 || (delta.liveSlotDelta === 0 && delta.tokenDelta < 0);
+          const tone = up && !down ? 'is-up' : down && !up ? 'is-down' : '';
+          diffChildren.push(element('span', {
+            class: `opt-pos-chip ${tone}`.trim(),
+            style: `--accent:${accent}`,
+            title: `${delta.discipline}: ${option.liveSlots[delta.index]} slots, ${option.tokens[delta.index]} tokens`,
+          }, [
+            element('span', { class: 'dot' }),
+            formatDisciplineDelta(delta),
+          ]));
+        }
+      } else {
+        diffChildren.push(element('span', {
+          class: 'opt-pos-same',
+          text: 'Same tokens & slots',
+        }));
+      }
+
+      const rowApply = element('button', {
+        type: 'button',
+        class: 'ghost opt-pos-apply',
+        'data-position': option.position,
+        text: `Apply as ${option.position}`,
+      });
+      setDisabled(rowApply, state.solving);
+      rowApply.addEventListener('click', () => {
+        const currentBuild = state.result?.best?.build;
+        if (!currentBuild) return;
+        applyBuild(
+          { ...currentBuild, position: option.position },
+          `Optimizer build applied as ${option.position}.`,
+        );
+      });
+
+      const rowClasses = ['opt-pos-row'];
+      if (option.isCurrent) rowClasses.push('is-current');
+      if (option.isBest && positions.hasDifferences) rowClasses.push('is-best');
+      if (option.gainsMoreTotal) rowClasses.push('is-better');
+
+      positionsList.append(element('li', {
+        class: rowClasses.join(' '),
+        'data-position': option.position,
+      }, [
+        element('div', { class: 'opt-pos-ident' }, [
+          element('span', { class: 'opt-pos-code', text: option.position }),
+          ...tags,
+        ]),
+        element('div', { class: 'opt-pos-detail' }, [
+          element('div', { class: 'opt-pos-totals' }, totalsChildren),
+          element('div', { class: 'opt-pos-diffs' }, diffChildren),
+        ]),
+        rowApply,
+      ]));
+    }
   }
 
   function renderResult() {
@@ -878,15 +1191,23 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
 
     if (best?.cost) {
       setHidden(costLine, false);
+      const badgeSummary = best.badgeSummary;
+      const badgeBit = badgeSummary
+        ? ` \u00b7 ${badgeSummary.liveSlotTotal} ${plural(badgeSummary.liveSlotTotal, 'slot')}`
+          + ` \u00b7 ${badgeSummary.tokenTotal} ${plural(badgeSummary.tokenTotal, 'token')}`
+        : '';
       setText(
         costLine,
         `Best cost \u00b7 base total ${best.cost.baseTotal} \u00b7 `
-        + `${best.cost.breakersUsed} breaker${best.cost.breakersUsed === 1 ? '' : 's'} `
-        + `\u00b7 ${result.diagnostics?.elapsedMs ?? '?'} ms`,
+        + `${best.cost.breakersUsed} breaker${best.cost.breakersUsed === 1 ? '' : 's'}`
+        + `${badgeBit}`
+        + ` \u00b7 ${result.diagnostics?.elapsedMs ?? '?'} ms`,
       );
     } else {
       setHidden(costLine, true);
     }
+
+    renderPositionComparison(best);
 
     const messages = [];
     const reason = result.diagnostics?.reason;
@@ -939,6 +1260,12 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
       setDisabled(applyButton, true);
       setDisabled(altApplyButton, true);
       setDisabled(altSelect, true);
+      setDisabled(positionsCalloutApply, true);
+      for (const button of positionsList.findAll?.(
+        (node) => node.classList?.contains('opt-pos-apply'),
+      ) ?? positionsList.querySelectorAll?.('.opt-pos-apply') ?? []) {
+        setDisabled(button, true);
+      }
     }
   }
 
@@ -962,11 +1289,21 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
     const complete = builds.length > 0 && Boolean(best);
     const failure = result.diagnostics?.suggestions?.[0]?.message
       ?? `No valid build could be found${result.diagnostics?.reason ? ` (${result.diagnostics.reason})` : ''}.`;
+    const betterOption = best?.positions?.hasBetterPosition
+      ? best.positions.options.find(
+        (entry) => entry.position === best.positions.best,
+      )
+      : null;
+    const betterNote = betterOption
+      ? ` \u00b7 better badges at ${betterOption.position}`
+        + ` (${formatBadgeDelta(betterOption.liveSlotDelta, betterOption.tokenDelta)})`
+      : '';
     setStatus(
       complete
         ? `Found ${builds.length} build${builds.length === 1 ? '' : 's'} \u00b7 best `
           + `${best.ovr.overall} OVR, base total ${best.cost.baseTotal}, `
-          + `${best.cost.breakersUsed} breaker${best.cost.breakersUsed === 1 ? '' : 's'} used.`
+          + `${best.cost.breakersUsed} breaker${best.cost.breakersUsed === 1 ? '' : 's'} used`
+          + `${betterNote}.`
         : failure,
       complete ? 'success' : 'error',
     );
@@ -1006,6 +1343,16 @@ export function createOptimizerPanel({ engine, store, optimizer }) {
 
   applyButton.addEventListener('click', () => {
     applyBuild(state.result?.best?.build, 'Optimizer build applied to the builder.');
+  });
+
+  positionsCalloutApply.addEventListener('click', () => {
+    const build = state.result?.best?.build;
+    const targetPosition = positionsCalloutApply.dataset.position;
+    if (!build || !targetPosition) return;
+    applyBuild(
+      { ...build, position: targetPosition },
+      `Optimizer build applied as ${targetPosition}.`,
+    );
   });
 
   altApplyButton.addEventListener('click', () => {

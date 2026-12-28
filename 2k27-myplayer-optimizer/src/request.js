@@ -57,8 +57,10 @@ export function normalizeRequest(input, engine) {
     throw new TypeError('Optimizer request must be an object');
   }
 
-  const position = input.position ?? engine.POSITIONS[0];
-  if (!engine.POSITIONS.includes(position)) {
+  const position = input.position === null
+    ? null
+    : (input.position ?? engine.POSITIONS[0]);
+  if (position !== null && !engine.POSITIONS.includes(position)) {
     fail(`unknown position ${position}`);
   }
 
